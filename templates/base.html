@@ -189,8 +189,17 @@
     .ax-place-3 h2 { color: #e08a3c; }
     .ax-place p { color: #94a3b8; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
     .sp-scoreboard-title, .sp-page-title { letter-spacing: .16em !important; text-transform: uppercase; }
-    .sp-challenge-card { border-radius: 16px !important; background: #0a0a0a !important; border: 1px solid rgba(127,29,29,.75) !important; }
-    .sp-scoreboard-panel { border-radius: 20px; background: rgba(8,8,8,.55) !important; backdrop-filter: blur(8px); }
+    button.sp-challenge-card { min-height: 112px !important; padding: 20px 16px !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; text-align: left !important; background: #0a0a0a !important; background-image: none !important; border: 1px solid rgba(127,29,29,.75) !important; border-radius: 16px !important; box-shadow: none !important; }
+    button.sp-challenge-card:hover { border-color: #dc2626 !important; background: #0a0a0a !important; transform: none !important; }
+    button.sp-challenge-card.challenge-solved { border-color: #dc2626 !important; background: rgba(127,29,29,.4) !important; box-shadow: 0 0 18px rgba(220,38,38,.22) !important; }
+    .sp-challenge-name { margin: 0 !important; text-align: left !important; font-size: 14px !important; font-weight: 800 !important; color: #f8fafc !important; }
+    .sp-challenge-value { margin-top: 8px !important; text-align: left !important; font-size: 16px !important; font-weight: 800 !important; color: #dc2626 !important; }
+    .sp-challenge-solves { margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+    .sp-category-title { color: #f8fafc !important; letter-spacing: .16em !important; font-size: 20px !important; }
+    .sp-scoreboard-panel { min-height: 0 !important; height: auto !important; }
+    .sp-scoreboard-empty-graph { display: none !important; }
+    .sp-scoreboard-chart.d-none { display: none !important; height: 0 !important; min-height: 0 !important; }
+    .sp-scoreboard-chart.d-block { display: block !important; height: 360px !important; min-height: 320px !important; }
     @media (max-width: 980px) {
       .ax-brand-copy, .ax-nav a { font-size: 10px; }
       .ax-nav a, .ax-btn { width: 84px; }

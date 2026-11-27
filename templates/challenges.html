@@ -75,10 +75,8 @@
                   x-text="c.name"
                 ></span>
 
-                <span
-                  class="sp-challenge-value"
-                  x-text="c.value"
-                ></span>
+                <span class="sp-challenge-value" x-text="c.value"></span>
+                <span class="sp-challenge-solves" x-text="(c.solves || 0) + ' solves'"></span>
               </button>
             </template>
           </div>
