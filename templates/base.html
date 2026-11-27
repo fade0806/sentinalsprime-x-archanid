@@ -166,7 +166,9 @@
     body.sp-body { background: #050505 !important; }
     .sp-main, .sp-footer, .sp-auth-page, .sp-scoreboard, .sp-page-shell, .sp-challenges-page, .sp-hex-grid, .jumbotron, .container { background: transparent !important; }
     .sp-hex-grid, .sp-cinematic-glow { display: none !important; }
-    #ax-web { z-index: 1 !important; }
+    #ax-web { z-index: 0 !important; }
+    .sp-main, .ax-hero, .ax-lanes article, .sp-auth-card, .sp-scoreboard { position: relative; z-index: 3; }
+    .ax-ico { display: block; margin-bottom: 16px; color: #dc2626; font-size: 22px; line-height: 1; }
     .sp-auth-card { border-radius: 24px !important; background: #070707 !important; border: 1px solid rgba(220,38,38,.45) !important; box-shadow: 0 16px 40px rgba(0,0,0,.45) !important; }
     .sp-corner { display: none !important; }
     .sp-input { border-radius: 12px !important; }
@@ -210,12 +212,41 @@
       var pos = { x: mouse.x, y: mouse.y, a: 0, g: 0 };
       addEventListener("pointermove", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; });
       function orb(x, y, r) {
-        ctx.strokeStyle = "rgba(255,236,220,0.72)";
-        ctx.lineWidth = 1;
-        for (var i = 1; i <= 5; i++) { ctx.beginPath(); ctx.arc(x, y, r * i / 5, 0, Math.PI * 2); ctx.stroke(); }
-        for (var s = 0; s < 16; s++) {
-          var ang = s / 16 * Math.PI * 2;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ang) * r, y + Math.sin(ang) * r); ctx.stroke();
+        var n = 14;
+        var tips = [];
+        var s;
+        for (s = 0; s < n; s++) {
+          var ang = (s / n) * Math.PI * 2;
+          var len = r * (0.82 + (s % 3) * 0.06);
+          tips.push({ x: x + Math.cos(ang) * len, y: y + Math.sin(ang) * len * 0.92 });
+        }
+        ctx.lineCap = "round";
+        ctx.lineWidth = 0.7;
+        ctx.strokeStyle = "rgba(255, 236, 228, 0.4)";
+        for (s = 0; s < n; s++) {
+          var tip = tips[s];
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo((x + tip.x) / 2, (y + tip.y) / 2 + 8, tip.x, tip.y);
+          ctx.stroke();
+        }
+        var ring;
+        for (ring = 1; ring <= 6; ring++) {
+          var f = 0.18 + (ring / 6) * 0.78;
+          ctx.beginPath();
+          var k;
+          for (k = 0; k <= n; k++) {
+            var a = tips[k % n];
+            var b = tips[(k + 1) % n];
+            var ax = x + (a.x - x) * f;
+            var ay = y + (a.y - y) * f;
+            var bx = x + (b.x - x) * f;
+            var by = y + (b.y - y) * f;
+            if (k === 0) ctx.moveTo(ax, ay);
+            else ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 2, bx, by);
+          }
+          ctx.strokeStyle = "rgba(255, 232, 224, " + (0.14 + f * 0.2) + ")";
+          ctx.stroke();
         }
       }
       function spider(img, x, y, size, angle) {
@@ -252,8 +283,12 @@
         var w = canvas.width = innerWidth, h = canvas.height = innerHeight;
         ctx.clearRect(0, 0, w, h);
         var t = now / 1000;
-        var spots = [[0.08,0.16,110],[0.28,0.08,70],[0.5,0.22,90],[0.74,0.1,120],[0.92,0.28,80],[0.16,0.55,75],[0.42,0.7,100],[0.66,0.62,85],[0.88,0.8,95],[0.3,0.9,70]];
-        for (var n = 0; n < spots.length; n++) orb(w * spots[n][0], h * spots[n][1], spots[n][2] + Math.sin(t + n) * 4);
+        var span = Math.min(w, h);
+        orb(-24, h * 0.06, span * 0.28);
+        orb(w + 24, h * 0.02, span * 0.26);
+        orb(-16, h + 8, span * 0.24);
+        orb(w + 16, h * 0.98, span * 0.22);
+        orb(w * 0.5, -36, span * 0.16);
         var dx = mouse.x - pos.x, dy = mouse.y - pos.y, dist = Math.hypot(dx, dy) || 1;
         var speed = Math.min(dist * 0.16, 8), stepping = dist > 1.5;
         pos.x += dx / dist * speed; pos.y += dy / dist * speed;
