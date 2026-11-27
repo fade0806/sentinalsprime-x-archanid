@@ -2,31 +2,19 @@
 
 {% block content %}
 {% if request.path == "/" %}
-<section class="sp-hero">
-  <span class="sp-hud sp-hud-tl"></span><span class="sp-hud sp-hud-tr"></span>
-  <span class="sp-hud sp-hud-bl"></span><span class="sp-hud sp-hud-br"></span>
-
-  <div class="sp-directive"><span></span>DIRECTIVE: CAPTURE THE FLAG<span></span></div>
-  <h1>DEFEND <em>THE CORE.</em></h1>
-  <p class="sp-hero-copy">
-    &gt; DIRECTIVE ALPHA: ASSESS, EXPLOIT, AND OVERRIDE.<br>
-    &gt; NUST MCS INFOSEC // AUTHORIZING TACTICAL CYBER WARFARE.<br>
-    &gt; BREACH THE PERIMETER. ESCALATE PRIVILEGES. CAPTURE THE FLAG.
-  </p>
-
-  <div class="sp-hero-actions">
-    {% if authed() %}
-      <a class="sp-action-primary" href="{{ url_for('challenges.listing') }}"><i class="fas fa-crosshairs"></i><span>INITIALIZE COMBAT SIM</span></a>
-    {% else %}
-      <a class="sp-action-primary" href="{{ url_for('auth.login') }}"><i class="fas fa-crosshairs"></i><span>INITIALIZE COMBAT SIM</span></a>
-    {% endif %}
-    <a class="sp-action-secondary" href="{{ url_for('challenges.listing') }}"><i class="fas fa-terminal"></i><span>ACCESS DASHBOARD</span></a>
+<section class="ax-hero">
+  <p class="ax-kicker"><span></span>Capture the flag<span></span></p>
+  <h1>Weave <em>the web.</em></h1>
+  <p class="ax-collab">SentinalsPrime <span>×</span> Archanid</p>
+  <p class="ax-lead">SentinalsPrime and Archanid share this board. Every category scores the same way.</p>
+  <div class="ax-actions">
+    <a class="ax-go ax-go-red" href="{{ url_for('challenges.listing') }}">Enter challenges</a>
+    <a class="ax-go ax-go-line" href="{{ url_for('scoreboard.listing') }}">View scoreboard</a>
   </div>
-
-  <div class="sp-feature-grid">
-    <article class="sp-feature-card"><i class="fas fa-microchip"></i><h3>EXPLOITATION MATRIX</h3><p>Weaponize vulnerabilities. Override security protocols. Gain administrative access to hostile systems.</p><b></b></article>
-    <article class="sp-feature-card"><i class="fas fa-shield-halved"></i><h3>DEFENSIVE GRID</h3><p>Fortify the perimeter. Analyze incoming threats. Neutralize adversary presence in the network.</p><b></b></article>
-    <article class="sp-feature-card"><i class="fas fa-terminal"></i><h3>DECRYPTION OPS</h3><p>Break cryptographic algorithms. Reverse engineer rogue binaries. Uncover hidden intelligence.</p><b></b></article>
+  <div class="ax-lanes">
+    <article><h2>Exploitation matrix</h2><p>Find the bug, use it, and take the flag from the system.</p><b></b></article>
+    <article><h2>Defensive grid</h2><p>Read the log, the packet, or the file, and show what happened.</p><b></b></article>
+    <article><h2>Crypto and misc</h2><p>Break the cipher, or solve the puzzle that does not fit another lane.</p><b></b></article>
   </div>
 </section>
 {% else %}

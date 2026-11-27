@@ -1,57 +1,54 @@
-<header class="sp-navbar">
-  <div class="sp-navbar-inner">
-    <div class="sp-navbar-left">
-      <a href="{{ url_for('views.static_html', route='/') }}" class="sp-brand">
-        <svg viewBox="0 0 100 100" class="sp-logo" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M 50 5 L 70 20 V 35 H 85 L 90 60 L 70 80 L 50 95 L 30 80 L 10 60 L 15 35 H 30 V 20 Z" fill="#050505" stroke="#dc2626" stroke-width="4" />
-          <path d="M 42 20 H 58 L 50 35 Z" fill="#dc2626"/>
-          <path d="M 28 45 L 42 50 L 28 55 Z" fill="#60a5fa" class="sp-eye-pulse" />
-          <path d="M 72 45 L 58 50 L 72 55 Z" fill="#60a5fa" class="sp-eye-pulse" />
-          <path d="M 40 65 L 50 72 L 60 65 V 78 L 50 85 L 40 78 Z" fill="#171717" stroke="#dc2626" stroke-width="2"/>
-          <line x1="25" y1="65" x2="35" y2="75" stroke="#dc2626" stroke-width="2" />
-          <line x1="75" y1="65" x2="65" y2="75" stroke="#dc2626" stroke-width="2" />
+<header class="ax-bar">
+  <div class="ax-bar-frame">
+    <div class="ax-bar-inner">
+      <a href="{{ url_for('views.static_html', route='/') }}" class="ax-brand">
+        <svg viewBox="0 0 100 100" class="ax-logo" fill="none" aria-hidden="true">
+          <path d="M50 5 L70 20 V35 H85 L90 60 L70 80 L50 95 L30 80 L10 60 L15 35 H30 V20 Z" fill="#050505" stroke="#dc2626" stroke-width="4"/>
+          <path d="M42 20 H58 L50 35 Z" fill="#dc2626"/>
+          <path d="M28 45 L42 50 L28 55 Z" fill="#60a5fa"/>
+          <path d="M72 45 L58 50 L72 55 Z" fill="#60a5fa"/>
+          <path d="M40 65 L50 72 L60 65 V78 L50 85 L40 78 Z" fill="#171717" stroke="#dc2626" stroke-width="2"/>
+          <circle cx="50" cy="50" r="3" fill="#dc2626"/>
         </svg>
-        <span class="sp-brand-copy">
-          <span class="sp-brand-title">Sentinals<span>Prime</span></span>
-          <span class="sp-brand-subtitle">NUST MCS // INFOSEC</span>
+        <span class="ax-brand-copy">
+          <span class="ax-brand-title">Sentinals<span>Prime</span><span class="ax-x">×</span>Archanid</span>
+          <span class="ax-brand-sub">Joint range · every category</span>
         </span>
       </a>
 
-      <nav class="sp-primary-nav">
-        {% for page in Plugins.user_menu_pages %}
-          <a href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>{{ page.title }}</a>
-        {% endfor %}
-        {% if Configs.account_visibility != 'admins' %}
-          <a href="{{ url_for('users.listing') }}">{% trans %}Users{% endtrans %}</a>
-          {% if Configs.user_mode == 'teams' %}
-            <a href="{{ url_for('teams.listing') }}">{% trans %}Teams{% endtrans %}</a>
-          {% endif %}
-        {% endif %}
-        {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
-          <a href="{{ url_for('scoreboard.listing') }}" {% if request.endpoint == 'scoreboard.listing' %}class="active" aria-current="page"{% endif %}>{% trans %}Scoreboard{% endtrans %}</a>
-        {% endif %}
-        <a href="{{ url_for('challenges.listing') }}" {% if request.endpoint == 'challenges.listing' %}class="active" aria-current="page"{% endif %}>{% trans %}Challenges{% endtrans %}</a>
-        <a href="{{ url_for('views.static_html', route='rules') }}" {% if request.path.endswith('/rules') %}class="active" aria-current="page"{% endif %}>{% trans %}Rules{% endtrans %}</a>
+      <nav class="ax-nav" id="ax-nav" aria-label="Primary">
+        <span class="ax-pill" id="ax-pill" aria-hidden="true"></span>
+        <a data-ax href="{{ url_for('views.static_html', route='/') }}" {% if request.path == '/' %}class="is-on" aria-current="page"{% endif %}>Home</a>
+        <a data-ax href="{{ url_for('challenges.listing') }}" {% if request.endpoint == 'challenges.listing' %}class="is-on" aria-current="page"{% endif %}>Challenges</a>
+        <a data-ax href="{{ url_for('scoreboard.listing') }}" {% if request.endpoint == 'scoreboard.listing' %}class="is-on" aria-current="page"{% endif %}>Scoreboard</a>
+        <a data-ax href="{{ url_for('views.static_html', route='rules') }}" {% if request.path.endswith('/rules') %}class="is-on" aria-current="page"{% endif %}>Rules</a>
       </nav>
-    </div>
 
-    <div class="sp-navbar-right">
-      <div class="sp-system-status"><span></span>SYS_STATUS: ONLINE</div>
-      {% if authed() %}
-        <div class="sp-account-nav">
-          {% if is_admin() %}<a class="sp-admin-link" href="{{ url_for('admin.view') }}">Admin</a>{% endif %}
-          <a href="{{ url_for('views.notifications') }}"><i class="fas fa-bell"></i> Notifications <span x-data x-show="$store.unread_count > 0" x-text="$store.unread_count" class="sp-badge"></span></a>
-          {% if Configs.user_mode == 'teams' %}<a href="{{ url_for('teams.private') }}"><i class="fas fa-users"></i> Team</a>{% endif %}
-          <a href="{{ url_for('users.private') }}"><i class="fas fa-user-circle"></i> Profile</a>
-          <a href="{{ url_for('views.settings') }}"><i class="fas fa-cogs"></i> Settings</a>
-          <a href="{{ url_for('auth.logout') }}" class="sp-logout">{% trans %}Logout{% endtrans %}</a>
-        </div>
-      {% else %}
-        <div class="sp-account-nav">
-          {% if registration_visible() %}<a href="{{ url_for('auth.register') }}" class="sp-register-button"><i class="fas fa-user-plus"></i> Register</a>{% endif %}
-          <a href="{{ url_for('auth.login') }}" class="sp-login-button"><i class="fas fa-sign-in-alt"></i> Login</a>
-        </div>
-      {% endif %}
+      <div class="ax-account">
+        {% if authed() %}
+          {% if is_admin() %}<a class="ax-btn ax-btn-red" href="{{ url_for('admin.view') }}">Admin</a>{% endif %}
+          <a class="ax-btn ax-btn-line" href="{{ url_for('auth.logout') }}">Logout</a>
+        {% else %}
+          {% if registration_visible() %}<a class="ax-btn ax-btn-red" href="{{ url_for('auth.register') }}">Register</a>{% endif %}
+          <a class="ax-btn ax-btn-line" href="{{ url_for('auth.login') }}">Login</a>
+        {% endif %}
+      </div>
     </div>
   </div>
 </header>
+<script>
+(function () {
+  var nav = document.getElementById("ax-nav");
+  var pill = document.getElementById("ax-pill");
+  if (!nav || !pill) return;
+  var current = nav.querySelector("a.is-on");
+  function move(link) {
+    if (!link) { pill.style.opacity = "0"; return; }
+    pill.style.opacity = "1";
+    pill.style.width = link.offsetWidth + "px";
+    pill.style.transform = "translateX(" + link.offsetLeft + "px)";
+  }
+  move(current);
+  window.addEventListener("resize", function () { move(nav.querySelector("a.is-on")); });
+})();
+</script>

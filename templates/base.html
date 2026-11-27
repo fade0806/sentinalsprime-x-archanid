@@ -121,7 +121,101 @@
 </head>
 <body class="sp-body">
   <div class="sp-cinematic-glow" aria-hidden="true"></div>
-  <div class="sp-hex-grid" aria-hidden="true"></div>
+  <canvas id="ax-web" aria-hidden="true"></canvas>
+  <style>
+    #ax-web { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+    .sp-main, .sp-footer { position: relative; z-index: 2; }
+    .ax-bar { position: fixed; z-index: 50; top: 12px; left: 12px; right: 12px; }
+    .ax-bar-frame { max-width: 1152px; margin: 0 auto; padding: 1px; border-radius: 32px; background: linear-gradient(90deg, #ff6b6b, #7f1d1d, #f5c542); box-shadow: 0 16px 40px rgba(0,0,0,.55); }
+    .ax-bar-inner { height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-radius: 31px; background: #070707; }
+    .ax-brand { display: flex; align-items: center; gap: 12px; text-decoration: none !important; min-width: 0; }
+    .ax-logo { width: 40px; height: 40px; filter: drop-shadow(0 0 12px rgba(220,38,38,.55)); }
+    .ax-brand-copy { display: flex; flex-direction: column; }
+    .ax-brand-title { color: #f8fafc; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1; }
+    .ax-brand-title span, .ax-x { color: #dc2626; }
+    .ax-x { padding: 0 6px; font-weight: 500; }
+    .ax-brand-sub { margin-top: 4px; color: #f87171; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .ax-nav { position: relative; display: flex; align-items: center; gap: 4px; margin: 0 auto; padding: 4px 6px; border-radius: 999px; background: rgba(255,255,255,.05); }
+    .ax-nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 104px; height: 36px; border-radius: 999px; color: #94a3b8 !important; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none !important; }
+    .ax-nav a.is-on { color: #f8fafc !important; }
+    .ax-pill { position: absolute; top: 4px; left: 0; height: 36px; border-radius: 999px; background: linear-gradient(180deg, #ff4d4d, #b91c1c); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); transition: transform .3s ease, width .3s ease, opacity .3s ease; opacity: 0; }
+    .ax-account { display: flex; gap: 8px; margin-left: auto; }
+    .ax-btn { display: inline-flex; align-items: center; justify-content: center; width: 104px; height: 36px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none !important; }
+    .ax-btn-red { color: #f8fafc !important; background: linear-gradient(180deg, #ff4d4d, #b91c1c); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px rgba(220,38,38,.35); }
+    .ax-btn-line { color: #f8fafc !important; background: #0c0c0c; border: 1px solid rgba(220,38,38,.7); }
+    .sp-main { padding-top: 108px !important; }
+    .ax-hero { max-width: 1152px; margin: 0 auto; padding: 16px 24px 64px; text-align: center; }
+    .ax-kicker { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 24px; color: #f87171; font-size: 11px; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; }
+    .ax-kicker span { width: 32px; height: 1px; background: rgba(220,38,38,.6); }
+    .ax-hero h1 { margin: 0; color: #f8fafc; font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: .18em; text-transform: uppercase; line-height: 1; }
+    .ax-hero h1 em { font-style: normal; color: #dc2626; }
+    .ax-collab { margin: 16px 0 0; color: #f8fafc; font-size: 14px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .ax-collab span { color: #dc2626; }
+    .ax-lead { max-width: 36rem; margin: 12px auto 0; color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+    .ax-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
+    .ax-go { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none !important; }
+    .ax-go-red { color: #f8fafc !important; border: 1px solid #ff6b6b; background: linear-gradient(180deg, #ff4d4d, #991b1b); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(220,38,38,.35); }
+    .ax-go-line { color: #f8fafc !important; border: 1px solid rgba(248,113,113,.7); background: #070707; }
+    .ax-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 64px; text-align: left; }
+    .ax-lanes article { position: relative; overflow: hidden; min-height: 160px; padding: 28px 24px 32px; border: 1px solid rgba(127,29,29,.7); background: #0a0a0a; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+    .ax-lanes h2 { margin: 0; color: #f1f5f9; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .ax-lanes p { margin: 12px 0 0; color: #94a3b8; font-size: 13px; line-height: 1.65; }
+    .ax-lanes b { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #dc2626; transition: width .5s ease; }
+    .ax-lanes article:hover b { width: 100%; }
+    .sp-footer p { letter-spacing: .08em; }
+    @media (max-width: 980px) {
+      .ax-brand-copy, .ax-nav a { font-size: 10px; }
+      .ax-nav a, .ax-btn { width: 84px; }
+      .ax-lanes { grid-template-columns: 1fr; }
+      .ax-bar-inner { height: auto; min-height: 72px; flex-wrap: wrap; padding: 10px; }
+    }
+  </style>
+  <script>
+    (function () {
+      var canvas = document.getElementById("ax-web");
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      var hunter = new Image();
+      var hanger = new Image();
+      hunter.src = "{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/hunter.webp') }}";
+      hanger.src = "{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/hanger.webp') }}";
+      var mouse = { x: innerWidth * 0.5, y: innerHeight * 0.4 };
+      var pos = { x: mouse.x, y: mouse.y, a: 0, g: 0 };
+      addEventListener("pointermove", function (e) { mouse.x = e.clientX; mouse.y = e.clientY; });
+      function orb(x, y, r) {
+        ctx.strokeStyle = "rgba(236,228,214,0.35)";
+        ctx.lineWidth = 0.6;
+        for (var i = 1; i <= 4; i++) { ctx.beginPath(); ctx.arc(x, y, r * i / 4, 0, Math.PI * 2); ctx.stroke(); }
+        for (var s = 0; s < 12; s++) {
+          var t = s / 12 * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); ctx.stroke();
+        }
+      }
+      function spider(img, x, y, size, angle) {
+        if (!img.complete || !img.naturalWidth) return;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.globalCompositeOperation = "screen";
+        ctx.drawImage(img, -size / 2, -size / 2, size, size); ctx.restore();
+      }
+      function frame(now) {
+        var w = canvas.width = innerWidth, h = canvas.height = innerHeight;
+        ctx.clearRect(0, 0, w, h);
+        var t = now / 1000;
+        orb(w * 0.12, h * 0.2, 90 + Math.sin(t) * 6);
+        orb(w * 0.84, h * 0.16, 120);
+        orb(w * 0.7, h * 0.78, 80);
+        orb(w * 0.2, h * 0.82, 70);
+        var dx = mouse.x - pos.x, dy = mouse.y - pos.y, dist = Math.hypot(dx, dy) || 1;
+        var speed = Math.min(dist * 0.16, 8), stepping = dist > 1.5;
+        pos.x += dx / dist * speed; pos.y += dy / dist * speed;
+        pos.a += (Math.atan2(dy, dx) + Math.PI / 2 - pos.a) * 0.18;
+        pos.g += stepping ? Math.max(0.22, speed * 0.07) : 0.012;
+        spider(hunter, pos.x, pos.y, 132, pos.a);
+        spider(hanger, w * 0.78, 150 + Math.sin(t * 0.8) * 18, 112, Math.sin(t) * 0.2);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
 
   {% include "components/navbar.html" %}
 
@@ -134,7 +228,7 @@
   <footer class="sp-footer">
     <div class="sp-footer-brand">
       <span class="sp-footer-dot"></span>
-      <strong>POWERED BY SENTINALSPRIME</strong>
+      <strong>POWERED BY SENTINALSPRIME × ARCHANID</strong>
       <span class="sp-footer-dot"></span>
     </div>
     <p>NUST MCS INFORMATION SECURITY &copy; <span id="sp-year"></span></p>
