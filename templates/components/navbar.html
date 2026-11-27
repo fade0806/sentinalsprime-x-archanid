@@ -31,7 +31,7 @@
           <a href="{{ url_for('scoreboard.listing') }}" {% if request.endpoint == 'scoreboard.listing' %}class="active" aria-current="page"{% endif %}>{% trans %}Scoreboard{% endtrans %}</a>
         {% endif %}
         <a href="{{ url_for('challenges.listing') }}" {% if request.endpoint == 'challenges.listing' %}class="active" aria-current="page"{% endif %}>{% trans %}Challenges{% endtrans %}</a>
-        <a href="{{ url_for('views.page', route='rules') }}" {% if request.path.endswith('/rules') %}class="active" aria-current="page"{% endif %}>{% trans %}Rules{% endtrans %}</a>
+        <a href="{{ url_for('views.static_html', route='rules') }}" {% if request.path.endswith('/rules') %}class="active" aria-current="page"{% endif %}>{% trans %}Rules{% endtrans %}</a>
       </nav>
     </div>
 
