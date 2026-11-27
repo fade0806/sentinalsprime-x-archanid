@@ -40,8 +40,8 @@ export default defineConfig({
               dest: "static/img",
             },
             {
-              src: "./assets/sounds/**",
-              dest: "static/sounds",
+              src: "./assets/react/**",
+              dest: "static/react",
             },
           ],
           hook: "writeBundle",

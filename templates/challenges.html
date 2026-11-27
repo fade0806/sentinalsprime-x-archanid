@@ -1,92 +1,10 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div
-  class="sp-challenges-root"
-  x-data="ChallengeBoard"
-  @load-challenges.window="loadChallenges()"
-  @load-challenge.window="loadChallenge($event.detail)"
->
-  {#
-    Keep the native CTFd modal as a direct child of the Alpine board root,
-    not inside the decorative .sp-page-shell stacking/layout wrapper.
-  #}
-  <div
-    x-ref="challengeWindow"
-    id="challenge-window"
-    class="modal fade sp-challenge-modal"
-    tabindex="-1"
-    role="dialog"
-    x-data=""
-    x-html="$store.challenge.data.view"
-  ></div>
-
-  <section class="sp-page-shell sp-challenges-page">
-    <div class="sp-page-glow" aria-hidden="true"></div>
-
-    <p class="ax-kicker"><span></span>Every category<span></span></p>
-    <h1 class="sp-page-title">Challenges</h1>
-
-    <div class="sp-native-errors">
-      {% include "components/errors.html" %}
-    </div>
-
-    <div
-      x-show="!loaded"
-      class="sp-loading-state"
-    >
-      <i class="fas fa-circle-notch fa-spin"></i>
-      <span>LOADING DIRECTIVES...</span>
-    </div>
-
-    <div
-      x-show="loaded"
-      class="sp-category-stack"
-    >
-      <template
-        x-for="(category, idx) in getCategories()"
-        :key="idx"
-      >
-        <section class="sp-category-block">
-          <h2
-            class="sp-category-title"
-            x-text="category"
-          ></h2>
-
-          <div class="sp-challenge-grid">
-            <template
-              x-for="(c, idx) in getChallenges(category)"
-              :key="c.id"
-            >
-              <button
-                type="button"
-                class="challenge-button sp-challenge-card"
-                :class="[
-                  c.solved_by_me ? 'challenge-solved' : '',
-                  ...c.tags.map(
-                    tag => `tag-${tag.value.replace(/ /g, '-')}`
-                  )
-                ]"
-                :value="c.id"
-                @click="loadChallenge(c.id)"
-              >
-                <span
-                  class="sp-challenge-name"
-                  x-text="c.name"
-                ></span>
-
-                <span class="sp-challenge-value" x-text="c.value"></span>
-                <span class="sp-challenge-solves" x-text="(c.solves || 0) + ' solves'"></span>
-              </button>
-            </template>
-          </div>
-        </section>
-      </template>
-    </div>
-  </section>
-</div>
+<div id="ax-root" data-page="challenges"></div>
+<link rel="stylesheet" href="{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='react/app.css') }}">
 {% endblock %}
 
 {% block scripts %}
-  {{ Assets.js("assets/js/challenges.js") }}
+<script type="module" src="{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='react/app.js') }}"></script>
 {% endblock %}
