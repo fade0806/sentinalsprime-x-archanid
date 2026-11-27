@@ -1,17 +1,10 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="jumbotron">
-    <div class="container">
-      <h1>
-        {% trans %}Register{% endtrans %}
-      </h1>
-    </div>
-  </div>
-
-  <div class="container">
-    <div class="row">
-      <div class="col-md-6 offset-md-3">
+  <section class="ax-auth">
+    <p class="ax-kicker"><span></span>Join<span></span></p>
+    <h1>Register</h1>
+    <div class="sp-auth-card" style="margin-top:24px">
         {% include "components/errors.html" %}
 
         {% if integrations.mlc() %}
@@ -86,7 +79,6 @@
             {% endif %}
           </form>
         {% endwith %}
-      </div>
     </div>
-  </div>
+  </section>
 {% endblock %}

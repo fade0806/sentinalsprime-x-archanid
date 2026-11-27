@@ -1,10 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="sp-scoreboard">
-  <h1 class="sp-scoreboard-title">
-    {% trans %}Scoreboard{% endtrans %}
-  </h1>
+<section class="sp-scoreboard ax-score">
+  <p class="ax-kicker"><span></span>Live board<span></span></p>
+  <h1 class="sp-scoreboard-title">Scoreboard</h1>
 
   {% include "components/errors.html" %}
 
@@ -13,6 +12,7 @@
     x-data="ScoreboardDetail"
     @bracket-change.window="activeBracket=$event.detail; update();"
   >
+    <button type="button" class="ax-go ax-go-line" style="margin:12px" @click="show = !show" x-text="show ? 'Hide chart' : 'Show chart'"></button>
     <div
       id="score-graph"
       class="sp-scoreboard-chart"
@@ -30,6 +30,15 @@
   </div>
 
   <div x-data="ScoreboardList">
+    <div class="ax-podium" x-show="standings.length" x-cloak>
+      <template x-for="row in standings.slice(0, 3)" :key="row.account_id">
+        <article class="ax-place" :class="'ax-place-' + row.pos">
+          <img :src="'/themes/sentinalsprime-x-archanid/static/img/' + row.pos + '.webp'" :alt="row.pos">
+          <h2 x-text="row.name"></h2>
+          <p><span x-text="row.score"></span> pts</p>
+        </article>
+      </template>
+    </div>
     <template
       x-if="brackets.length && standings.length"
     >

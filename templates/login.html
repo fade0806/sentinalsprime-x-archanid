@@ -1,17 +1,11 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="sp-auth-page">
-  <div class="sp-auth-glow" aria-hidden="true"></div>
-  <div class="sp-auth-card sp-animate-enter">
-    <span class="sp-corner sp-corner-tl"></span>
-    <span class="sp-corner sp-corner-br"></span>
-
-    <div class="sp-auth-heading">
-      <i class="fas fa-shield-alt sp-shield-icon"></i>
-      <h1>Node <span>Access</span></h1>
-      <p>Awaiting Credentials</p>
-    </div>
+<section class="sp-auth-page ax-auth">
+  <div class="sp-auth-card">
+    <p class="ax-kicker"><span></span>Access<span></span></p>
+    <h1>Login</h1>
+    <p class="ax-lead">Sign in with the team name for this event.</p>
 
     {% include "components/errors.html" %}
 
@@ -29,9 +23,7 @@
           <i class="fas fa-lock"></i>
           {{ form.password(class="sp-input", value=password, autocomplete="current-password", placeholder="ACCESS PHRASE (PASSWORD)") }}
         </div>
-        <button class="sp-submit" type="submit">
-          <i class="fas fa-terminal"></i><span>ESTABLISH UPLINK</span>
-        </button>
+        <button class="sp-submit" type="submit">Connect</button>
         {{ form.nonce() }}
       </form>
     {% endwith %}
