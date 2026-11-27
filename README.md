@@ -1,4 +1,4 @@
-# SentinalsPrime × Archanid
+# SentinalsPrime × Arachnid
 
 Full CTFd theme. The folder name is the theme name: `sentinalsprime-x-archanid`.
 
