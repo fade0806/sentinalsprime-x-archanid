@@ -1,0 +1,94 @@
+
+<div x-data>
+  <div class="sp-live-toast-wrap">
+    <div
+      x-ref="toast"
+      class="toast hide sp-notification-toast"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      data-bs-autohide="false"
+    >
+      <div class="toast-header">
+        <span class="sp-live-kicker">
+          <i class="fas fa-satellite-dish" aria-hidden="true"></i>
+          SIGNAL
+        </span>
+
+        <strong
+          class="sp-live-title"
+          x-text="$store.toast.title"
+        ></strong>
+
+        <small class="sp-live-time">
+          JUST NOW
+        </small>
+
+        <button
+          type="button"
+          class="sp-notification-close"
+          data-bs-dismiss="toast"
+          aria-label="Close"
+        >
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div
+        class="toast-body"
+        x-html="$store.toast.html"
+      ></div>
+    </div>
+  </div>
+</div>
+
+<div x-data>
+  <div
+    class="modal fade sp-notification-alert"
+    x-ref="modal"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="sp-alert-heading">
+            <span class="sp-alert-glyph" aria-hidden="true">
+              <i class="fas fa-exclamation"></i>
+            </span>
+
+            <h5
+              class="modal-title"
+              x-text="$store.modal.title"
+            ></h5>
+          </div>
+
+          <button
+            type="button"
+            class="sp-alert-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          >
+            <i class="fas fa-times" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div
+          class="modal-body"
+          x-html="$store.modal.html"
+        ></div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn sp-alert-ack"
+            data-bs-dismiss="modal"
+          >
+            ACKNOWLEDGE
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

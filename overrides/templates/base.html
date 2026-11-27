@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>
+    {%- if request.path == "/" -%}
+      SentinalsPrime
+    {%- elif request.path == "/challenges" -%}
+      Challenges | SentinalsPrime
+    {%- elif request.path == "/scoreboard" -%}
+      Scoreboard | SentinalsPrime
+    {%- elif request.path == "/users" -%}
+      Users | SentinalsPrime
+    {%- elif request.path.startswith("/users/") -%}
+      User Profile | SentinalsPrime
+    {%- elif request.path == "/teams" -%}
+      Teams | SentinalsPrime
+    {%- elif request.path.startswith("/teams/") -%}
+      Team Profile | SentinalsPrime
+    {%- elif request.path == "/profile" -%}
+      Profile | SentinalsPrime
+    {%- elif request.path == "/settings" -%}
+      Settings | SentinalsPrime
+    {%- elif request.path == "/notifications" -%}
+      Notifications | SentinalsPrime
+    {%- elif request.path == "/login" -%}
+      Login | SentinalsPrime
+    {%- elif request.path == "/register" -%}
+      Register | SentinalsPrime
+    {%- elif request.path.startswith("/reset_password") -%}
+      Reset Password | SentinalsPrime
+    {%- elif request.path.startswith("/confirm") -%}
+      Confirm Account | SentinalsPrime
+    {%- elif request.path.startswith("/page/") -%}
+      {{ title | default("Page") }} | SentinalsPrime
+    {%- else -%}
+      SentinalsPrime
+    {%- endif -%}
+  </title>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+
+  <link rel="icon" type="image/svg+xml"
+        href="{{ url_for('views.themes', theme='sentinalsprime', path='img/favicon.svg') }}?v=final1">
+  <link rel="icon" type="image/png" sizes="32x32"
+        href="{{ url_for('views.themes', theme='sentinalsprime', path='img/favicon-32x32.png') }}?v=final1">
+  <link rel="icon" type="image/x-icon"
+        href="{{ url_for('views.themes', theme='sentinalsprime', path='img/favicon.ico') }}?v=final1">
+  <link rel="shortcut icon"
+        href="{{ url_for('views.themes', theme='sentinalsprime', path='img/favicon.ico') }}?v=final1">
+  <link rel="apple-touch-icon" sizes="180x180"
+        href="{{ url_for('views.themes', theme='sentinalsprime', path='img/apple-touch-icon.png') }}?v=final1">
+
+  {{ meta | safe }}
+
+  {% block stylesheets %}
+    {{ Assets.css("assets/scss/main.scss") }}
+  {% endblock %}
+
+  {{ Plugins.styles }}
+
+  <style id="sentinalsprime-modal-critical">
+    .sp-main,
+    .sp-main .container,
+    .sp-page-shell,
+    .sp-challenges-root {
+      z-index: auto !important;
+      isolation: auto !important;
+    }
+
+    .modal-backdrop,
+    .modal-backdrop.show {
+      pointer-events: none !important;
+    }
+
+    .modal,
+    .modal.show,
+    .modal-dialog,
+    .modal-content,
+    .modal-body,
+    .modal-footer,
+    .modal-header {
+      pointer-events: auto !important;
+    }
+
+    .sp-main .modal,
+    #challenge-window {
+      z-index: 2000 !important;
+    }
+
+    [x-cloak] {
+      display: none !important;
+    }
+  </style>
+
+  {{ Assets.js("assets/js/color_mode_switcher.js", type=None) }}
+
+  <script type="text/javascript">
+    window.init = {
+      'urlRoot': "{{ request.script_root }}",
+      'csrfNonce': "{{ Session.nonce }}",
+      'userMode': "{{ Configs.user_mode }}",
+      'userId': {{ Session.id }},
+      'userName': {{ User.name | tojson }},
+      'userEmail': {{ User.email | tojson }},
+      'userVerified': {{ User.verified | tojson }},
+      'teamId': {{ Team.id | tojson }},
+      'teamName': {{ Team.name | tojson }},
+      'start': {{ Configs.start | tojson }},
+      'end': {{ Configs.end | tojson }},
+      'themeSettings': {{ Configs.theme_settings | tojson }},
+      'eventSounds': [
+        "/themes/sentinalsprime/static/sounds/notification.webm",
+        "/themes/sentinalsprime/static/sounds/notification.mp3"
+      ]
+    };
+  </script>
+
+  {{ Configs.theme_header }}
+</head>
+<body class="sp-body">
+  <div class="sp-cinematic-glow" aria-hidden="true"></div>
+  <div class="sp-hex-grid" aria-hidden="true"></div>
+
+  {% include "components/navbar.html" %}
+
+  <main role="main" class="sp-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "components/snackbar.html" %}
+
+  <footer class="sp-footer">
+    <div class="sp-footer-brand">
+      <span class="sp-footer-dot"></span>
+      <strong>POWERED BY SENTINALSPRIME</strong>
+      <span class="sp-footer-dot"></span>
+    </div>
+    <p>NUST MCS INFORMATION SECURITY &copy; <span id="sp-year"></span></p>
+  </footer>
+
+  {% include "components/notifications.html" %}
+
+  {% block scripts %}
+    {{ Assets.js("assets/js/page.js") }}
+  {% endblock %}
+
+  {{ Plugins.scripts }}
+  {{ Configs.theme_footer }}
+
+  <script>
+    document.getElementById("sp-year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

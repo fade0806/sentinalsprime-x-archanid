@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="sp-notifications-page">
+  <div class="sp-page-glow" aria-hidden="true"></div>
+
+  <h1 class="sp-notifications-title">
+    {% trans %}Notifications{% endtrans %}
+  </h1>
+
+  {% if not notifications %}
+    <div class="sp-notifications-empty">
+      <i class="fas fa-satellite-dish" aria-hidden="true"></i>
+      <span>
+        {% trans %}There are no notifications yet{% endtrans %}
+      </span>
+    </div>
+  {% else %}
+    <div class="sp-notifications-list">
+      {% for notification in notifications %}
+        <article class="sp-notification-history-card">
+          <div class="sp-notification-history-head">
+            <span
+              class="sp-notification-history-icon"
+              aria-hidden="true"
+            >
+              <i class="fas fa-bell"></i>
+            </span>
+
+            <div class="sp-notification-history-copy">
+              <h2 class="sp-notification-history-title">
+                {{ notification.title }}
+              </h2>
+            </div>
+          </div>
+
+          <div class="sp-notification-history-body">
+            {{ notification.html }}
+          </div>
+
+          <div class="sp-notification-history-time">
+            <i class="far fa-clock" aria-hidden="true"></i>
+            <span
+              data-time="{{ notification.date | isoformat }}"
+            ></span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/notifications.js") }}
+{% endblock %}

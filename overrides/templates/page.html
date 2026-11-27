@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if request.path == "/" %}
+<section class="sp-hero">
+  <span class="sp-hud sp-hud-tl"></span><span class="sp-hud sp-hud-tr"></span>
+  <span class="sp-hud sp-hud-bl"></span><span class="sp-hud sp-hud-br"></span>
+
+  <div class="sp-directive"><span></span>DIRECTIVE: CAPTURE THE FLAG<span></span></div>
+  <h1>DEFEND <em>THE CORE.</em></h1>
+  <p class="sp-hero-copy">
+    &gt; DIRECTIVE ALPHA: ASSESS, EXPLOIT, AND OVERRIDE.<br>
+    &gt; NUST MCS INFOSEC // AUTHORIZING TACTICAL CYBER WARFARE.<br>
+    &gt; BREACH THE PERIMETER. ESCALATE PRIVILEGES. CAPTURE THE FLAG.
+  </p>
+
+  <div class="sp-hero-actions">
+    {% if authed() %}
+      <a class="sp-action-primary" href="{{ url_for('challenges.listing') }}"><i class="fas fa-crosshairs"></i><span>INITIALIZE COMBAT SIM</span></a>
+    {% else %}
+      <a class="sp-action-primary" href="{{ url_for('auth.login') }}"><i class="fas fa-crosshairs"></i><span>INITIALIZE COMBAT SIM</span></a>
+    {% endif %}
+    <a class="sp-action-secondary" href="{{ url_for('challenges.listing') }}"><i class="fas fa-terminal"></i><span>ACCESS DASHBOARD</span></a>
+  </div>
+
+  <div class="sp-feature-grid">
+    <article class="sp-feature-card"><i class="fas fa-microchip"></i><h3>EXPLOITATION MATRIX</h3><p>Weaponize vulnerabilities. Override security protocols. Gain administrative access to hostile systems.</p><b></b></article>
+    <article class="sp-feature-card"><i class="fas fa-shield-halved"></i><h3>DEFENSIVE GRID</h3><p>Fortify the perimeter. Analyze incoming threats. Neutralize adversary presence in the network.</p><b></b></article>
+    <article class="sp-feature-card"><i class="fas fa-terminal"></i><h3>DECRYPTION OPS</h3><p>Break cryptographic algorithms. Reverse engineer rogue binaries. Uncover hidden intelligence.</p><b></b></article>
+  </div>
+</section>
+{% else %}
+<div class="container sp-page-content">{{ content | safe }}</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}{{ Assets.js("assets/js/page.js") }}{% endblock %}

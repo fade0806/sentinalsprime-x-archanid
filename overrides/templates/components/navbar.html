@@ -1,0 +1,57 @@
+<header class="sp-navbar">
+  <div class="sp-navbar-inner">
+    <div class="sp-navbar-left">
+      <a href="{{ url_for('views.static_html', route='/') }}" class="sp-brand">
+        <svg viewBox="0 0 100 100" class="sp-logo" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M 50 5 L 70 20 V 35 H 85 L 90 60 L 70 80 L 50 95 L 30 80 L 10 60 L 15 35 H 30 V 20 Z" fill="#050505" stroke="#dc2626" stroke-width="4" />
+          <path d="M 42 20 H 58 L 50 35 Z" fill="#dc2626"/>
+          <path d="M 28 45 L 42 50 L 28 55 Z" fill="#60a5fa" class="sp-eye-pulse" />
+          <path d="M 72 45 L 58 50 L 72 55 Z" fill="#60a5fa" class="sp-eye-pulse" />
+          <path d="M 40 65 L 50 72 L 60 65 V 78 L 50 85 L 40 78 Z" fill="#171717" stroke="#dc2626" stroke-width="2"/>
+          <line x1="25" y1="65" x2="35" y2="75" stroke="#dc2626" stroke-width="2" />
+          <line x1="75" y1="65" x2="65" y2="75" stroke="#dc2626" stroke-width="2" />
+        </svg>
+        <span class="sp-brand-copy">
+          <span class="sp-brand-title">Sentinals<span>Prime</span></span>
+          <span class="sp-brand-subtitle">NUST MCS // INFOSEC</span>
+        </span>
+      </a>
+
+      <nav class="sp-primary-nav">
+        {% for page in Plugins.user_menu_pages %}
+          <a href="{{ page.route }}" {% if page.link_target %}target="{{ page.link_target }}"{% endif %}>{{ page.title }}</a>
+        {% endfor %}
+        {% if Configs.account_visibility != 'admins' %}
+          <a href="{{ url_for('users.listing') }}">{% trans %}Users{% endtrans %}</a>
+          {% if Configs.user_mode == 'teams' %}
+            <a href="{{ url_for('teams.listing') }}">{% trans %}Teams{% endtrans %}</a>
+          {% endif %}
+        {% endif %}
+        {% if Configs.account_visibility != 'admins' and Configs.score_visibility != 'admins' %}
+          <a href="{{ url_for('scoreboard.listing') }}" {% if request.endpoint == 'scoreboard.listing' %}class="active" aria-current="page"{% endif %}>{% trans %}Scoreboard{% endtrans %}</a>
+        {% endif %}
+        <a href="{{ url_for('challenges.listing') }}" {% if request.endpoint == 'challenges.listing' %}class="active" aria-current="page"{% endif %}>{% trans %}Challenges{% endtrans %}</a>
+        <a href="{{ url_for('views.page', route='rules') }}" {% if request.path.endswith('/rules') %}class="active" aria-current="page"{% endif %}>{% trans %}Rules{% endtrans %}</a>
+      </nav>
+    </div>
+
+    <div class="sp-navbar-right">
+      <div class="sp-system-status"><span></span>SYS_STATUS: ONLINE</div>
+      {% if authed() %}
+        <div class="sp-account-nav">
+          {% if is_admin() %}<a class="sp-admin-link" href="{{ url_for('admin.view') }}">Admin</a>{% endif %}
+          <a href="{{ url_for('views.notifications') }}"><i class="fas fa-bell"></i> Notifications <span x-data x-show="$store.unread_count > 0" x-text="$store.unread_count" class="sp-badge"></span></a>
+          {% if Configs.user_mode == 'teams' %}<a href="{{ url_for('teams.private') }}"><i class="fas fa-users"></i> Team</a>{% endif %}
+          <a href="{{ url_for('users.private') }}"><i class="fas fa-user-circle"></i> Profile</a>
+          <a href="{{ url_for('views.settings') }}"><i class="fas fa-cogs"></i> Settings</a>
+          <a href="{{ url_for('auth.logout') }}" class="sp-logout">{% trans %}Logout{% endtrans %}</a>
+        </div>
+      {% else %}
+        <div class="sp-account-nav">
+          {% if registration_visible() %}<a href="{{ url_for('auth.register') }}" class="sp-register-button"><i class="fas fa-user-plus"></i> Register</a>{% endif %}
+          <a href="{{ url_for('auth.login') }}" class="sp-login-button"><i class="fas fa-sign-in-alt"></i> Login</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</header>

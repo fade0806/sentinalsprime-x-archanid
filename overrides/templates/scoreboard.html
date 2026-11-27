@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="sp-scoreboard">
+  <h1 class="sp-scoreboard-title">
+    {% trans %}Scoreboard{% endtrans %}
+  </h1>
+
+  {% include "components/errors.html" %}
+
+  <div
+    class="sp-scoreboard-panel"
+    x-data="ScoreboardDetail"
+    @bracket-change.window="activeBracket=$event.detail; update();"
+  >
+    <div
+      id="score-graph"
+      class="sp-scoreboard-chart"
+      :class="{'d-block': show, 'd-none': !show}"
+      x-ref="scoregraph"
+    ></div>
+
+    <div
+      class="sp-scoreboard-empty-graph"
+      x-show="!show"
+      x-cloak
+    >
+      NO SCORE VECTORS YET.
+    </div>
+  </div>
+
+  <div x-data="ScoreboardList">
+    <template
+      x-if="brackets.length && standings.length"
+    >
+      <div class="sp-score-brackets">
+        <button
+          type="button"
+          class="sp-score-bracket"
+          :class="{'is-active': !activeBracket}"
+          @click="activeBracket=null"
+        >
+          {% trans %}All{% endtrans %}
+        </button>
+
+        <template
+          x-for="bracket in brackets"
+          :key="bracket.id"
+        >
+          <button
+            type="button"
+            class="sp-score-bracket"
+            :class="{'is-active': activeBracket == bracket.id}"
+            x-text="bracket.name"
+            @click="activeBracket=bracket.id"
+          ></button>
+        </template>
+      </div>
+    </template>
+
+    <div
+      class="sp-scoreboard-table-wrap"
+      x-show="standings.length"
+    >
+      <table
+        class="table align-middle sp-scoreboard-table"
+      >
+        <colgroup>
+          <col class="sp-score-col-place">
+          <col class="sp-score-col-account">
+          <col class="sp-score-col-value">
+        </colgroup>
+
+        <thead>
+          <tr>
+            <th class="text-center">
+              {% trans %}Place{% endtrans %}
+            </th>
+
+            <th class="sp-score-account-heading">
+              {{ get_mode_as_word(capitalize=True) }}
+            </th>
+
+            <th class="sp-score-heading">
+              {% trans %}Score{% endtrans %}
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <template
+            x-for="(standing, index) in standings.filter(i => activeBracket ? i.bracket_id == activeBracket : true)"
+            :key="standing.account_id"
+          >
+            <tr>
+              <td
+                class="sp-score-rank"
+                x-text="index + 1"
+              ></td>
+
+              <td class="sp-score-account">
+                <a
+                  :href="standing.account_url"
+                  x-text="standing.name"
+                ></a>
+
+                <template
+                  x-if="standing.bracket_name"
+                >
+                  <span
+                    class="badge bg-secondary ms-2"
+                    x-text="standing.bracket_name"
+                  ></span>
+                </template>
+              </td>
+
+              <td
+                class="sp-score-value"
+                x-text="standing.score"
+              ></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="sp-scoreboard-empty"
+      x-show="!standings.length"
+      x-cloak
+    >
+      SCOREBOARD IS EMPTY.
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  {{ Assets.js("assets/js/scoreboard.js") }}
+{% endblock %}
