@@ -283,7 +283,7 @@
           });
           if (points.length > 1) points.push({ t: Date.now(), score: score });
           var id = team.id || team.account_id;
-          if (id) window.AX_SOLVES[id] = solves.length;
+          if (id) window.AX_SOLVES[id] = solves.filter(function (solve) { return solve.challenge_id; }).length;
           return { name: team.name || "Team", points: points };
         }).filter(function (team) { return team.points.length > 1; });
         document.querySelectorAll(".ax-solves").forEach(function (cell) {
