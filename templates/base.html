@@ -210,19 +210,20 @@
     .sp-challenge-solves { margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
     .sp-category-title { color: #f8fafc !important; letter-spacing: .16em !important; font-size: 20px !important; }
     .ax-chart-hidden { margin: 12px 0 0; padding: 14px 18px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; background: rgba(8,8,10,.72); color: #94a3b8; }
-    .sp-scoreboard-table-wrap { margin-top: 24px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; overflow: hidden; background: rgba(8,8,10,.72); }
-    .sp-scoreboard-table { margin: 0 !important; background: transparent !important; }
-    table.sp-scoreboard-table thead th { background: #140606 !important; color: #fff !important; letter-spacing: .14em !important; text-transform: uppercase; font-size: 11px !important; text-align: left !important; }
-    table.sp-scoreboard-table tbody td { text-align: left !important; color: #f8fafc !important; background: transparent !important; }
+    .sp-scoreboard-table-wrap { margin-top: 24px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; overflow: hidden; background: #050505 !important; }
+    table.sp-scoreboard-table { margin: 0 !important; background: #050505 !important; --bs-table-bg: #050505; --bs-table-striped-bg: #050505; --bs-table-accent-bg: transparent; --bs-table-color: #f8fafc; --bs-table-border-color: rgba(255,255,255,.1); }
+    table.sp-scoreboard-table > :not(caption) > * > * { box-shadow: none !important; }
+    table.sp-scoreboard-table thead th { background: #140606 !important; color: #fff !important; letter-spacing: .14em !important; text-transform: uppercase; font-size: 11px !important; text-align: left !important; border-color: rgba(255,255,255,.1) !important; }
+    table.sp-scoreboard-table tbody td { text-align: left !important; color: #f8fafc !important; background: #0a0a0a !important; border-color: rgba(255,255,255,.1) !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-1 td { background: #161308 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-2 td { background: #121418 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-3 td { background: #1a120c !important; }
     table.sp-scoreboard-table tbody tr.ax-row-1 td.sp-score-rank,
     table.sp-scoreboard-table tbody tr.ax-row-1 td.sp-score-value { color: #f5c542 !important; }
     table.sp-scoreboard-table tbody tr.ax-row-2 td.sp-score-rank,
     table.sp-scoreboard-table tbody tr.ax-row-2 td.sp-score-value { color: #e7edf5 !important; }
     table.sp-scoreboard-table tbody tr.ax-row-3 td.sp-score-rank,
     table.sp-scoreboard-table tbody tr.ax-row-3 td.sp-score-value { color: #e08a3c !important; }
-    table.sp-scoreboard-table tbody tr.ax-row-1 { background: rgba(22, 19, 8, .9) !important; }
-    table.sp-scoreboard-table tbody tr.ax-row-2 { background: rgba(18, 20, 24, .9) !important; }
-    table.sp-scoreboard-table tbody tr.ax-row-3 { background: rgba(26, 18, 12, .9) !important; }
     table.sp-scoreboard-table tbody tr.ax-row:not(.ax-row-1):not(.ax-row-2):not(.ax-row-3) td.sp-score-value { color: #dc2626 !important; }
     table.sp-scoreboard-table tbody td.ax-solves { color: #94a3b8 !important; font-weight: 500 !important; }
     .ax-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; }
