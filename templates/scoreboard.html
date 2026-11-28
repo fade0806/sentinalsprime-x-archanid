@@ -144,8 +144,26 @@
     var open = true;
     var NS = "http://www.w3.org/2000/svg";
     function el(name) { return document.createElementNS(NS, name); }
+    function smooth(points) {
+      if (points.length < 2) return "";
+      var d = "M " + points[0][0] + " " + points[0][1];
+      for (var i = 0; i < points.length - 1; i++) {
+        var p0 = points[Math.max(0, i - 1)];
+        var p1 = points[i];
+        var p2 = points[i + 1];
+        var p3 = points[Math.min(points.length - 1, i + 2)];
+        d += " C " + (p1[0] + (p2[0] - p0[0]) / 6) + " " + (p1[1] + (p2[1] - p0[1]) / 6) +
+          " " + (p2[0] - (p3[0] - p1[0]) / 6) + " " + (p2[1] - (p3[1] - p1[1]) / 6) +
+          " " + p2[0] + " " + p2[1];
+      }
+      return d;
+    }
+    function hourLabel(ts) {
+      var date = new Date(ts);
+      return String(date.getHours()).padStart(2, "0");
+    }
     function draw() {
-      var W = 760, H = 260, L = 48, R = 16, T = 16, B = 28;
+      var W = 760, H = 260, L = 48, R = 18, T = 18, B = 32;
       while (svg.firstChild) svg.removeChild(svg.firstChild);
       if (!series.length) {
         var empty = el("text");
@@ -164,46 +182,84 @@
       });
       var t0 = Math.min.apply(null, times), t1 = Math.max.apply(null, times);
       var max = Math.max(1, Math.max.apply(null, scores));
-      function x(t) { return L + ((t1 === t0 ? 0.5 : (t - t0) / (t1 - t0)) * (W - L - R)); }
-      function y(score) { return H - B - (score / max) * (H - T - B); }
+      function xOf(t) { return L + ((t1 === t0 ? 0.5 : (t - t0) / (t1 - t0)) * (W - L - R)); }
+      function yOf(score) { return H - B - (score / max) * (H - T - B); }
       for (var i = 0; i <= 4; i++) {
         var yy = T + ((H - T - B) * i) / 4;
         var grid = el("line");
         grid.setAttribute("x1", L); grid.setAttribute("x2", W - R);
         grid.setAttribute("y1", yy); grid.setAttribute("y2", yy);
-        grid.setAttribute("stroke", "rgba(127,29,29,.45)");
+        grid.setAttribute("stroke", "rgba(127,29,29,.55)");
         grid.setAttribute("stroke-dasharray", "3 3");
         svg.appendChild(grid);
         var label = el("text");
-        label.setAttribute("x", 4); label.setAttribute("y", yy + 4);
+        label.setAttribute("x", L - 8); label.setAttribute("y", yy + 4);
         label.setAttribute("fill", "#64748b"); label.setAttribute("font-size", "11");
+        label.setAttribute("text-anchor", "end");
         label.textContent = String(Math.round(max * (1 - i / 4)));
         svg.appendChild(label);
       }
+      for (var n = 0; n <= 6; n++) {
+        var ts = t0 + ((t1 - t0) * n) / 6;
+        var xx = xOf(ts);
+        var vline = el("line");
+        vline.setAttribute("x1", xx); vline.setAttribute("x2", xx);
+        vline.setAttribute("y1", T); vline.setAttribute("y2", H - B);
+        vline.setAttribute("stroke", "rgba(127,29,29,.35)");
+        vline.setAttribute("stroke-dasharray", "3 3");
+        svg.appendChild(vline);
+        var tick = el("text");
+        tick.setAttribute("x", xx); tick.setAttribute("y", H - 8);
+        tick.setAttribute("fill", "#64748b"); tick.setAttribute("font-size", "11");
+        tick.setAttribute("text-anchor", "middle");
+        tick.textContent = hourLabel(ts);
+        svg.appendChild(tick);
+      }
       series.forEach(function (team, index) {
-        var line = el("polyline");
-        line.setAttribute("fill", "none");
-        line.setAttribute("stroke", colors[index % colors.length]);
-        line.setAttribute("stroke-width", "2");
-        line.setAttribute("points", team.points.map(function (point) { return x(point.t) + "," + y(point.score); }).join(" "));
-        svg.appendChild(line);
+        var path = el("path");
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", colors[index % colors.length]);
+        path.setAttribute("stroke-width", "2");
+        path.setAttribute("d", smooth(team.points.map(function (point) { return [xOf(point.t), yOf(point.score)]; })));
+        svg.appendChild(path);
       });
+      var cursor = el("g");
+      cursor.setAttribute("id", "ax-cursor");
+      svg.appendChild(cursor);
       svg.onmousemove = function (event) {
         var box = svg.getBoundingClientRect();
         var px = ((event.clientX - box.left) / box.width) * W;
         var ratio = Math.min(1, Math.max(0, (px - L) / (W - L - R)));
         var when = t0 + ratio * (t1 - t0);
-        var rows = series.map(function (team, index) {
+        var xx = xOf(when);
+        while (cursor.firstChild) cursor.removeChild(cursor.firstChild);
+        var guide = el("line");
+        guide.setAttribute("x1", xx); guide.setAttribute("x2", xx);
+        guide.setAttribute("y1", T); guide.setAttribute("y2", H - B);
+        guide.setAttribute("stroke", "rgba(241,245,249,.85)");
+        cursor.appendChild(guide);
+        var rows = '<div class="ax-tip-time">' + hourLabel(when) + "</div>";
+        series.forEach(function (team, index) {
           var score = 0;
           team.points.forEach(function (point) { if (point.t <= when) score = point.score; });
-          return '<div style="color:' + colors[index % colors.length] + '">' + team.name + " : " + score + "</div>";
-        }).join("");
+          var dot = el("circle");
+          dot.setAttribute("cx", xx); dot.setAttribute("cy", yOf(score));
+          dot.setAttribute("r", "4");
+          dot.setAttribute("fill", "#fff");
+          dot.setAttribute("stroke", colors[index % colors.length]);
+          dot.setAttribute("stroke-width", "2");
+          cursor.appendChild(dot);
+          rows += '<div style="color:' + colors[index % colors.length] + '">' + team.name + " : " + score + "</div>";
+        });
         tip.hidden = false;
         tip.innerHTML = rows;
-        tip.style.left = Math.min(event.clientX - box.left + 12, box.width - 180) + "px";
-        tip.style.top = "16px";
+        tip.style.left = Math.min(Math.max(8, ((xx / W) * box.width) + 12), box.width - 190) + "px";
+        tip.style.top = "18px";
       };
-      svg.onmouseleave = function () { tip.hidden = true; };
+      svg.onmouseleave = function () {
+        tip.hidden = true;
+        while (cursor.firstChild) cursor.removeChild(cursor.firstChild);
+      };
     }
     button.addEventListener("click", function () {
       open = !open;
