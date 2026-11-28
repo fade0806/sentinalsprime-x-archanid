@@ -40,6 +40,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050505">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
 
   <link rel="icon" type="image/svg+xml"
         href="{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/favicon.svg') }}?v=final1">
@@ -120,6 +122,7 @@
   {{ Configs.theme_header }}
 </head>
 <body class="sp-body">
+  <div class="ax-glow" aria-hidden="true"></div>
   <div class="sp-cinematic-glow" aria-hidden="true"></div>
   <style>
     #ax-back, #ax-front { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
@@ -152,9 +155,9 @@
     .ax-collab span { color: #dc2626; }
     .ax-lead { max-width: 36rem; margin: 12px auto 0; color: #cbd5e1; font-size: 14px; line-height: 1.6; }
     .ax-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
-    .ax-go { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 22px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none !important; }
-    .ax-go-red { color: #f8fafc !important; border: 1px solid #ff6b6b; background: linear-gradient(180deg, #ff4d4d, #991b1b); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(220,38,38,.35); }
-    .ax-go-line { color: #f8fafc !important; border: 1px solid rgba(248,113,113,.7); background: #070707; }
+    .ax-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none !important; }
+    .ax-go-red { color: #f8fafc !important; border: 1px solid #ff6b6b; background: linear-gradient(180deg, #ff4d4d 0%, #dc2626 48%, #991b1b 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(220,38,38,.35); }
+    .ax-go-line { color: #f8fafc !important; border: 1px solid rgba(248,113,113,.7); background: linear-gradient(180deg, #1a1a1a, #070707); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
     .ax-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 64px; text-align: left; }
     .ax-lanes article { position: relative; overflow: hidden; min-height: 160px; padding: 28px 24px 32px; border: 1px solid rgba(127,29,29,.7); background: #0a0a0a; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); transition: border-color .2s ease, box-shadow .2s ease; }
     .ax-lanes article:hover { border-color: rgba(220,38,38,.85); box-shadow: 0 0 28px rgba(220,38,38,.16); }
@@ -169,7 +172,8 @@
     .sp-footer strong { color: #ef4444 !important; letter-spacing: .2em; }
     .sp-footer p { color: #94a3b8 !important; letter-spacing: .16em !important; }
     .sp-footer p { letter-spacing: .08em; }
-    body.sp-body { background: #050505 !important; }
+    .ax-glow { position: fixed; top: -40px; left: 50%; z-index: 0; width: 1100px; height: 520px; transform: translateX(-50%); background: rgba(220,38,38,.18); filter: blur(120px); border-radius: 999px; pointer-events: none; }
+    body.sp-body, .ax-bar, .ax-hero, .sp-footer { font-family: "Space Mono", ui-monospace, monospace; }
     .sp-main, .sp-footer, .sp-auth-page, .sp-scoreboard, .sp-page-shell, .sp-challenges-page, .sp-hex-grid, .jumbotron, .container { background: transparent !important; }
     .sp-hex-grid, .sp-cinematic-glow { display: none !important; }
     #ax-back, #ax-front { z-index: 0 !important; }

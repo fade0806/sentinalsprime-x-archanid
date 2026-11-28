@@ -8,13 +8,13 @@
   <p class="ax-collab">SentinalsPrime <span>×</span> Arachnid</p>
   <p class="ax-lead">SentinalsPrime and Arachnid share this board. Every category scores the same way.</p>
   <div class="ax-actions">
-    <a class="ax-go ax-go-red" href="{{ url_for('challenges.listing') }}">Enter challenges</a>
+    <a class="ax-go ax-go-red" href="{{ url_for('challenges.listing') }}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> Enter challenges</a>
     <a class="ax-go ax-go-line" href="{{ url_for('scoreboard.listing') }}">View scoreboard</a>
   </div>
   <div class="ax-lanes">
-    <article><span class="ax-ico">>_</span><h2>Exploitation matrix</h2><p>Find the bug, use it, and take the flag from the system.</p><b></b></article>
-    <article><span class="ax-ico">&#128737;</span><h2>Defensive grid</h2><p>Read the log, the packet, or the file, and show what happened.</p><b></b></article>
-    <article><span class="ax-ico">&#128273;</span><h2>Crypto and misc</h2><p>Break the cipher, or solve the puzzle that does not fit another lane.</p><b></b></article>
+    <article><span class="ax-ico"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#dc2626" stroke-width="2"><path d="M4 17 10 11 4 5"/><path d="M12 19h8"/></svg></span><h2>Exploitation matrix</h2><p>Find the bug, use it, and take the flag from the system.</p><b></b></article>
+    <article><span class="ax-ico"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#dc2626" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h2>Defensive grid</h2><p>Read the log, the packet, or the file, and show what happened.</p><b></b></article>
+    <article><span class="ax-ico"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#dc2626" stroke-width="2"><circle cx="8" cy="15" r="5"/><path d="m21 2-9.6 9.6M16 6l3 3"/></svg></span><h2>Crypto and misc</h2><p>Break the cipher, or solve the puzzle that does not fit another lane.</p><b></b></article>
   </div>
 </section>
 {% else %}
