@@ -7,25 +7,18 @@
 
   {% include "components/errors.html" %}
 
-  <div
-    class="sp-scoreboard-panel"
-    x-data="ScoreboardDetail"
-    @bracket-change.window="activeBracket=$event.detail; update();"
-  >
-    <button type="button" class="ax-go ax-go-line" style="margin:12px" @click="show = !show" x-text="show ? 'Hide chart' : 'Show chart'"></button>
+  <div class="ax-chart-head" x-data="{ open: false }">
+    <p class="ax-kicker"><span></span>Top scores over time<span></span></p>
+    <button type="button" class="ax-go ax-go-line" @click="open = !open; $nextTick(() => window.dispatchEvent(new Event('resize')))" x-text="open ? 'Hide chart' : 'Show chart'"></button>
     <div
-      id="score-graph"
-      class="sp-scoreboard-chart"
-      :class="{'d-block': show, 'd-none': !show}"
-      x-ref="scoregraph"
-    ></div>
-
-    <div
-      class="sp-scoreboard-empty-graph"
-      x-show="!show"
+      class="sp-scoreboard-panel"
+      x-show="open"
       x-cloak
+      x-data="ScoreboardDetail"
+      x-init="init()"
+      @bracket-change.window="activeBracket=$event.detail; update();"
     >
-      NO SCORE VECTORS YET.
+      <div id="score-graph" class="sp-scoreboard-chart" x-ref="scoregraph"></div>
     </div>
   </div>
 

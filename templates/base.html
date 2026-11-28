@@ -145,7 +145,8 @@
     .ax-btn { display: inline-flex; align-items: center; justify-content: center; width: 104px; height: 36px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none !important; }
     .ax-btn-red { color: #f8fafc !important; background: linear-gradient(180deg, #ff4d4d, #b91c1c); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px rgba(220,38,38,.35); }
     .ax-btn-line { color: #f8fafc !important; background: #0c0c0c; border: 1px solid rgba(220,38,38,.7); }
-    .sp-main { padding-top: 108px !important; }
+    .sp-main { padding-top: 92px !important; }
+    .sp-page-shell, .sp-challenges-page, .sp-scoreboard, .ax-score, .ax-hero, .sp-auth-page, .jumbotron, .sp-main > .jumbotron, .sp-main .jumbotron { padding-top: 4px !important; margin-top: 0 !important; }
     .ax-hero { max-width: 1152px; margin: 0 auto; padding: 16px 24px 64px; text-align: center; }
     .ax-kicker { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 24px; color: #f87171; font-size: 11px; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; }
     .ax-kicker span { width: 32px; height: 1px; background: rgba(220,38,38,.6); }
@@ -208,10 +209,11 @@
     .sp-challenge-value, button.sp-challenge-card.challenge-solved .sp-challenge-value { margin-top: 8px !important; text-align: left !important; font-size: 16px !important; font-weight: 800 !important; color: #dc2626 !important; }
     .sp-challenge-solves { margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
     .sp-category-title { color: #f8fafc !important; letter-spacing: .16em !important; font-size: 20px !important; }
-    .sp-scoreboard-panel { min-height: 0 !important; height: auto !important; }
+    .sp-scoreboard-panel { min-height: 0 !important; height: auto !important; padding: 0 !important; margin-top: 12px; }
     .sp-scoreboard-empty-graph { display: none !important; }
-    .sp-scoreboard-chart.d-none { display: none !important; height: 0 !important; min-height: 0 !important; }
-    .sp-scoreboard-chart.d-block { display: block !important; height: 360px !important; min-height: 320px !important; }
+    .sp-scoreboard-chart { display: block !important; width: 100% !important; height: 360px !important; min-height: 320px !important; }
+    .ax-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; }
+    .ax-chart-head .ax-kicker { margin: 0; }
     @media (max-width: 980px) {
       .ax-brand-copy, .ax-nav a { font-size: 10px; }
       .ax-nav a, .ax-btn { width: 84px; }
