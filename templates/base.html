@@ -562,5 +562,28 @@
   <script>
     document.getElementById("sp-year").textContent = new Date().getFullYear();
   </script>
+  <style>
+    .sp-scoreboard-table-wrap,
+    table.sp-scoreboard-table,
+    table.sp-scoreboard-table thead,
+    table.sp-scoreboard-table thead tr,
+    table.sp-scoreboard-table th {
+      background: #101114 !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    .sp-scoreboard-table-wrap {
+      border: 1px solid rgba(255,255,255,.12) !important;
+      background: #050505 !important;
+    }
+    table.sp-scoreboard-table tbody td {
+      background: #0a0a0a !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    table.sp-scoreboard-table tbody tr.ax-row-1 td { background: #161308 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-2 td { background: #121418 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-3 td { background: #1a120c !important; }
+  </style>
 </body>
 </html>
