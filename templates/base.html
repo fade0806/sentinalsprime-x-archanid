@@ -212,15 +212,18 @@
     .ax-chart-hidden { margin: 12px 0 0; padding: 14px 18px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; background: rgba(8,8,10,.72); color: #94a3b8; }
     .sp-scoreboard-table-wrap { margin-top: 24px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; overflow: hidden; background: rgba(8,8,10,.72); }
     .sp-scoreboard-table { margin: 0 !important; background: transparent !important; }
-    .sp-scoreboard-table thead th { background: #140606 !important; color: #fff !important; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; }
-    .ax-row-1 { background: rgba(22,19,8,.85) !important; }
-    .ax-row-2 { background: rgba(18,20,24,.8) !important; }
-    .ax-row-3 { background: rgba(26,18,12,.85) !important; }
-    .ax-row-1 .sp-score-rank, .ax-row-1 .sp-score-value { color: #f5c542 !important; }
-    .ax-row-2 .sp-score-rank, .ax-row-2 .sp-score-value { color: #d7dde6 !important; }
-    .ax-row-3 .sp-score-rank, .ax-row-3 .sp-score-value { color: #e08a3c !important; }
-    .ax-row .sp-score-value { color: #dc2626; font-weight: 800; }
-    .ax-row .sp-score-account a { color: #fff !important; font-weight: 800; text-decoration: none; }
+    table.sp-scoreboard-table thead th { background: #140606 !important; color: #fff !important; letter-spacing: .14em !important; text-transform: uppercase; font-size: 11px !important; text-align: left !important; }
+    table.sp-scoreboard-table tbody td { text-align: left !important; color: #f8fafc !important; background: transparent !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-1 td.sp-score-rank,
+    table.sp-scoreboard-table tbody tr.ax-row-1 td.sp-score-value { color: #f5c542 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-2 td.sp-score-rank,
+    table.sp-scoreboard-table tbody tr.ax-row-2 td.sp-score-value { color: #e7edf5 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-3 td.sp-score-rank,
+    table.sp-scoreboard-table tbody tr.ax-row-3 td.sp-score-value { color: #e08a3c !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-1 { background: rgba(22, 19, 8, .9) !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-2 { background: rgba(18, 20, 24, .9) !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-3 { background: rgba(26, 18, 12, .9) !important; }
+    table.sp-scoreboard-table tbody tr.ax-row:not(.ax-row-1):not(.ax-row-2):not(.ax-row-3) td.sp-score-value { color: #dc2626 !important; }
     .ax-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; }
     .ax-chart-head .ax-kicker { margin: 0; }
     .ax-chart-panel { position: relative; height: 280px; margin-top: 12px; padding: 16px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; background: rgba(8,8,10,.72); backdrop-filter: blur(10px); }
