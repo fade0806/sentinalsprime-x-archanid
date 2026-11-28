@@ -7,28 +7,28 @@
 
   {% include "components/errors.html" %}
 
-  <div class="ax-chart-head">
-    <p class="ax-kicker"><span></span>Top scores over time<span></span></p>
-    <button type="button" class="ax-go ax-go-line" id="ax-chart-toggle">Hide chart</button>
-  </div>
-  <div class="ax-chart-panel" id="ax-chart-panel">
-    <svg id="ax-chart" viewBox="0 0 760 260" role="img" aria-label="Top scores over time"></svg>
-    <div id="ax-tip" hidden></div>
-  </div>
-
   <div x-data="ScoreboardList">
     <div class="ax-podium" x-show="standings.length" x-cloak>
       <template x-for="row in standings.slice(0, 3)" :key="row.account_id">
         <article class="ax-place" :class="'ax-place-' + row.pos">
           <img :src="'/themes/sentinalsprime-x-archanid/static/img/' + row.pos + '.webp'" :alt="row.pos">
           <h2 x-text="row.name"></h2>
-          <p><span x-text="row.score"></span> pts</p>
+          <p class="ax-podium-meta" :data-podium="row.account_id"><span x-text="Number(row.score).toLocaleString()"></span> PTS</p>
         </article>
       </template>
     </div>
-    <template
-      x-if="brackets.length && standings.length"
-    >
+
+    <div class="ax-chart-head">
+      <p class="ax-kicker"><span></span>Top scores over time<span></span></p>
+      <button type="button" class="ax-go ax-go-line" id="ax-chart-toggle">Hide chart</button>
+    </div>
+    <p class="ax-chart-hidden" id="ax-chart-hidden" hidden>Chart hidden. Every place stays listed below.</p>
+    <div class="ax-chart-panel" id="ax-chart-panel">
+      <svg id="ax-chart" viewBox="0 0 760 260" role="img" aria-label="Top scores over time"></svg>
+      <div id="ax-tip" hidden></div>
+    </div>
+
+    <template x-if="brackets.length && standings.length">
       <div class="sp-score-brackets">
         <button
           type="button"
@@ -74,12 +74,13 @@
             </th>
 
             <th class="sp-score-account-heading">
-              {{ get_mode_as_word(capitalize=True) }}
+              {% if Configs.user_mode == 'teams' %}{% trans %}Team{% endtrans %}{% else %}{% trans %}Users{% endtrans %}{% endif %}
             </th>
 
             <th class="sp-score-heading">
               {% trans %}Score{% endtrans %}
             </th>
+            <th>{% trans %}Solves{% endtrans %}</th>
           </tr>
         </thead>
 
@@ -88,7 +89,7 @@
             x-for="(standing, index) in standings.filter(i => activeBracket ? i.bracket_id == activeBracket : true)"
             :key="standing.account_id"
           >
-            <tr>
+            <tr :class="'ax-row ax-row-' + (index + 1)">
               <td
                 class="sp-score-rank"
                 x-text="index + 1"
@@ -110,10 +111,8 @@
                 </template>
               </td>
 
-              <td
-                class="sp-score-value"
-                x-text="standing.score"
-              ></td>
+              <td class="sp-score-value" x-text="standing.score"></td>
+              <td class="ax-solves" :data-id="standing.account_id">—</td>
             </tr>
           </template>
         </tbody>
@@ -142,6 +141,7 @@
     var button = document.getElementById("ax-chart-toggle");
     var series = [];
     var open = true;
+    window.AX_SOLVES = {};
     var NS = "http://www.w3.org/2000/svg";
     function el(name) { return document.createElementNS(NS, name); }
     function smooth(points) {
@@ -264,6 +264,7 @@
     button.addEventListener("click", function () {
       open = !open;
       panel.hidden = !open;
+      document.getElementById("ax-chart-hidden").hidden = open;
       button.textContent = open ? "Hide chart" : "Show chart";
       if (open) draw();
     });
@@ -281,8 +282,28 @@
             points.push({ t: new Date(solve.date).getTime(), score: score });
           });
           if (points.length > 1) points.push({ t: Date.now(), score: score });
+          var id = team.id || team.account_id;
+          if (id) window.AX_SOLVES[id] = solves.length;
           return { name: team.name || "Team", points: points };
         }).filter(function (team) { return team.points.length > 1; });
+        document.querySelectorAll(".ax-solves").forEach(function (cell) {
+          var count = window.AX_SOLVES[cell.getAttribute("data-id")];
+          if (count != null) cell.textContent = count;
+        });
+        document.querySelectorAll(".ax-podium-meta").forEach(function (line) {
+          var count = window.AX_SOLVES[line.getAttribute("data-podium")];
+          if (count != null && line.textContent.indexOf("SOLVES") === -1) line.textContent += " · " + count + " SOLVES";
+        });
+        [400, 1200, 2500].forEach(function (wait) { setTimeout(function () {
+          document.querySelectorAll(".ax-solves").forEach(function (cell) {
+            var count = window.AX_SOLVES[cell.getAttribute("data-id")];
+            if (count != null) cell.textContent = count;
+          });
+          document.querySelectorAll(".ax-podium-meta").forEach(function (line) {
+            var count = window.AX_SOLVES[line.getAttribute("data-podium")];
+            if (count != null && line.textContent.indexOf("SOLVES") === -1) line.textContent += " · " + count + " SOLVES";
+          });
+        }, wait); });
         draw();
       })
       .catch(function () { draw(); });
