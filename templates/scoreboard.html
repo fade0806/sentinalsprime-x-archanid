@@ -7,19 +7,13 @@
 
   {% include "components/errors.html" %}
 
-  <div class="ax-chart-head" x-data="{ open: false }">
+  <div class="ax-chart-head">
     <p class="ax-kicker"><span></span>Top scores over time<span></span></p>
-    <button type="button" class="ax-go ax-go-line" @click="open = !open; $nextTick(() => window.dispatchEvent(new Event('resize')))" x-text="open ? 'Hide chart' : 'Show chart'"></button>
-    <div
-      class="sp-scoreboard-panel"
-      x-show="open"
-      x-cloak
-      x-data="ScoreboardDetail"
-      x-init="init()"
-      @bracket-change.window="activeBracket=$event.detail; update();"
-    >
-      <div id="score-graph" class="sp-scoreboard-chart" x-ref="scoregraph"></div>
-    </div>
+    <button type="button" class="ax-go ax-go-line" id="ax-chart-toggle">Hide chart</button>
+  </div>
+  <div class="ax-chart-panel" id="ax-chart-panel">
+    <svg id="ax-chart" viewBox="0 0 760 260" role="img" aria-label="Top scores over time"></svg>
+    <div id="ax-tip" hidden></div>
   </div>
 
   <div x-data="ScoreboardList">
@@ -139,4 +133,103 @@
 
 {% block scripts %}
   {{ Assets.js("assets/js/scoreboard.js") }}
+  <script>
+  (function () {
+    var colors = ["#f5c542", "#d7dde6", "#cd7f32", "#dc2626", "#94a3b8", "#f87171"];
+    var panel = document.getElementById("ax-chart-panel");
+    var svg = document.getElementById("ax-chart");
+    var tip = document.getElementById("ax-tip");
+    var button = document.getElementById("ax-chart-toggle");
+    var series = [];
+    var open = true;
+    var NS = "http://www.w3.org/2000/svg";
+    function el(name) { return document.createElementNS(NS, name); }
+    function draw() {
+      var W = 760, H = 260, L = 48, R = 16, T = 16, B = 28;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      if (!series.length) {
+        var empty = el("text");
+        empty.setAttribute("x", W / 2);
+        empty.setAttribute("y", H / 2);
+        empty.setAttribute("fill", "#64748b");
+        empty.setAttribute("text-anchor", "middle");
+        empty.setAttribute("font-size", "12");
+        empty.textContent = "No score vectors yet.";
+        svg.appendChild(empty);
+        return;
+      }
+      var times = [], scores = [];
+      series.forEach(function (team) {
+        team.points.forEach(function (point) { times.push(point.t); scores.push(point.score); });
+      });
+      var t0 = Math.min.apply(null, times), t1 = Math.max.apply(null, times);
+      var max = Math.max(1, Math.max.apply(null, scores));
+      function x(t) { return L + ((t1 === t0 ? 0.5 : (t - t0) / (t1 - t0)) * (W - L - R)); }
+      function y(score) { return H - B - (score / max) * (H - T - B); }
+      for (var i = 0; i <= 4; i++) {
+        var yy = T + ((H - T - B) * i) / 4;
+        var grid = el("line");
+        grid.setAttribute("x1", L); grid.setAttribute("x2", W - R);
+        grid.setAttribute("y1", yy); grid.setAttribute("y2", yy);
+        grid.setAttribute("stroke", "rgba(127,29,29,.45)");
+        grid.setAttribute("stroke-dasharray", "3 3");
+        svg.appendChild(grid);
+        var label = el("text");
+        label.setAttribute("x", 4); label.setAttribute("y", yy + 4);
+        label.setAttribute("fill", "#64748b"); label.setAttribute("font-size", "11");
+        label.textContent = String(Math.round(max * (1 - i / 4)));
+        svg.appendChild(label);
+      }
+      series.forEach(function (team, index) {
+        var line = el("polyline");
+        line.setAttribute("fill", "none");
+        line.setAttribute("stroke", colors[index % colors.length]);
+        line.setAttribute("stroke-width", "2");
+        line.setAttribute("points", team.points.map(function (point) { return x(point.t) + "," + y(point.score); }).join(" "));
+        svg.appendChild(line);
+      });
+      svg.onmousemove = function (event) {
+        var box = svg.getBoundingClientRect();
+        var px = ((event.clientX - box.left) / box.width) * W;
+        var ratio = Math.min(1, Math.max(0, (px - L) / (W - L - R)));
+        var when = t0 + ratio * (t1 - t0);
+        var rows = series.map(function (team, index) {
+          var score = 0;
+          team.points.forEach(function (point) { if (point.t <= when) score = point.score; });
+          return '<div style="color:' + colors[index % colors.length] + '">' + team.name + " : " + score + "</div>";
+        }).join("");
+        tip.hidden = false;
+        tip.innerHTML = rows;
+        tip.style.left = Math.min(event.clientX - box.left + 12, box.width - 180) + "px";
+        tip.style.top = "16px";
+      };
+      svg.onmouseleave = function () { tip.hidden = true; };
+    }
+    button.addEventListener("click", function () {
+      open = !open;
+      panel.hidden = !open;
+      button.textContent = open ? "Hide chart" : "Show chart";
+      if (open) draw();
+    });
+    var root = (window.init && window.init.urlRoot) || "";
+    fetch(root + "/api/v1/scoreboard/top/10", { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function (res) { return res.json(); })
+      .then(function (json) {
+        series = Object.keys(json.data || {}).map(function (key) {
+          var team = json.data[key];
+          var solves = (team.solves || []).slice().sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
+          var score = 0;
+          var points = [{ t: solves.length ? new Date(solves[0].date).getTime() : Date.now(), score: 0 }];
+          solves.forEach(function (solve) {
+            score += Number(solve.value) || 0;
+            points.push({ t: new Date(solve.date).getTime(), score: score });
+          });
+          if (points.length > 1) points.push({ t: Date.now(), score: score });
+          return { name: team.name || "Team", points: points };
+        }).filter(function (team) { return team.points.length > 1; });
+        draw();
+      })
+      .catch(function () { draw(); });
+  })();
+  </script>
 {% endblock %}
