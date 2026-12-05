@@ -40,6 +40,7 @@
             <div class="ax-pop" id="ax-account-menu" role="menu" hidden>
               <p class="ax-pop-email">{{ User.email }}</p>
               <a role="menuitem" href="{{ url_for('users.private') }}">Profile</a>
+              <a role="menuitem" href="{{ url_for('views.settings') }}">Settings</a>
               <a role="menuitem" href="{{ url_for('auth.logout') }}">Logout</a>
             </div>
           </div>
@@ -54,6 +55,7 @@
 <style>
   .ax-bar, .ax-bar-frame, .ax-bar-inner { overflow: visible; }
   .ax-bar-frame { max-width: 1360px; }
+  .ax-pill { transition: none !important; }
   .ax-nav a {
     width: auto;
     padding: 0 14px;
@@ -121,15 +123,19 @@
   var nav = document.getElementById("ax-nav");
   var pill = document.getElementById("ax-pill");
   if (nav && pill) {
-    var current = nav.querySelector("a.is-on");
-    function move(link) {
+    function place() {
+      var link = nav.querySelector("a.is-on");
       if (!link) { pill.style.opacity = "0"; return; }
+      var navBox = nav.getBoundingClientRect();
+      var box = link.getBoundingClientRect();
+      pill.style.transition = "none";
       pill.style.opacity = "1";
-      pill.style.width = link.offsetWidth + "px";
-      pill.style.transform = "translateX(" + link.offsetLeft + "px)";
+      pill.style.width = box.width + "px";
+      pill.style.transform = "translateX(" + (box.left - navBox.left) + "px)";
     }
-    move(current);
-    window.addEventListener("resize", function () { move(nav.querySelector("a.is-on")); });
+    place();
+    window.addEventListener("resize", place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
   }
 
   var btn = document.getElementById("ax-avatar");
