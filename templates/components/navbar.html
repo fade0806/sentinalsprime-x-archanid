@@ -56,25 +56,25 @@
   .ax-bar, .ax-bar-frame, .ax-bar-inner { overflow: visible; }
   .ax-bar-frame { max-width: 1360px; }
   #ax-nav {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0;
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    gap: 4px;
   }
   #ax-nav a {
     width: auto;
     min-width: 0;
-    padding: 0 6px;
+    padding: 0 14px;
     transition: color .3s ease;
   }
   #ax-pill {
     top: 4px;
-    bottom: 4px;
-    left: 6px;
-    height: auto;
-    width: calc((100% - 12px) / 6);
+    bottom: auto;
+    left: 0;
+    height: 36px;
+    width: 0;
     opacity: 1;
-    transform: translateX(calc(var(--index) * 100%));
-    transition: transform .48s cubic-bezier(.22, 1, .36, 1);
+    transition: transform .48s cubic-bezier(.22, 1, .36, 1), width .48s cubic-bezier(.22, 1, .36, 1);
     pointer-events: none;
     overflow: hidden;
   }
@@ -155,26 +155,33 @@
   var pill = document.getElementById("ax-pill");
   if (nav && pill) {
     var links = Array.prototype.slice.call(nav.querySelectorAll("a"));
-    var current = nav.querySelector("a.is-on");
-    var index = Math.max(0, links.indexOf(current));
-    nav.style.setProperty("--tabs", String(links.length));
-    nav.classList.add("is-instant");
-    nav.style.setProperty("--index", String(index));
-    nav.getBoundingClientRect();
-    nav.classList.remove("is-instant");
+    function place(link, instant) {
+      var navBox = nav.getBoundingClientRect();
+      var box = link.getBoundingClientRect();
+      if (instant) nav.classList.add("is-instant");
+      pill.style.width = box.width + "px";
+      pill.style.transform = "translate3d(" + (box.left - navBox.left) + "px,0,0)";
+      if (instant) {
+        pill.getBoundingClientRect();
+        nav.classList.remove("is-instant");
+      }
+    }
+    var current = nav.querySelector("a.is-on") || links[0];
+    place(current, true);
+    window.addEventListener("resize", function () {
+      var on = nav.querySelector("a.is-on");
+      if (on) place(on, true);
+    });
     nav.addEventListener("click", function (event) {
       var a = event.target.closest ? event.target.closest("a") : null;
-      if (!a || links.indexOf(a) < 0) return;
-      var next = links.indexOf(a);
-      if (next === index) return;
+      if (!a || links.indexOf(a) < 0 || a.classList.contains("is-on")) return;
       event.preventDefault();
-      index = next;
-      nav.style.setProperty("--index", String(next));
+      place(a, false);
       nav.classList.remove("is-sheen");
       nav.getBoundingClientRect();
       nav.classList.add("is-sheen");
       for (var i = 0; i < links.length; i++) {
-        if (i === next) links[i].classList.add("is-on");
+        if (links[i] === a) links[i].classList.add("is-on");
         else links[i].classList.remove("is-on");
       }
       window.setTimeout(function () { window.location.href = a.href; }, 320);
