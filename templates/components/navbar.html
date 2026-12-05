@@ -55,7 +55,9 @@
 <style>
   .ax-bar, .ax-bar-frame, .ax-bar-inner { overflow: visible; }
   .ax-bar-frame { max-width: 1360px; }
-  .ax-nav a { transition: color .38s ease; }
+  #ax-pill { transition: none !important; }
+  #ax-pill.is-slide { transition: transform .18s cubic-bezier(.2,.8,.2,1), width .18s cubic-bezier(.2,.8,.2,1) !important; }
+  .ax-nav a { transition: color .18s ease; }
   .ax-nav a {
     width: auto;
     padding: 0 14px;
@@ -123,49 +125,49 @@
   var nav = document.getElementById("ax-nav");
   var pill = document.getElementById("ax-pill");
   if (nav && pill) {
-    var ease = "transform .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1)";
+    function labelOf(link) {
+      return (link.textContent || "").replace(/\s+/g, " ").trim();
+    }
     function measure(link) {
       var navBox = nav.getBoundingClientRect();
       var box = link.getBoundingClientRect();
-      return {
-        label: (link.textContent || "").replace(/\s+/g, " ").trim(),
-        x: box.left - navBox.left,
-        w: box.width
-      };
+      return { x: box.left - navBox.left, w: box.width };
     }
-    function paint(pos, animate) {
-      pill.style.transition = animate ? ease : "none";
-      pill.style.opacity = "1";
+    function place(pos) {
       pill.style.width = pos.w + "px";
-      pill.style.transform = "translateX(" + pos.x + "px)";
-    }
-    function remember(pos) {
-      try { sessionStorage.setItem("ax-pill", JSON.stringify(pos)); } catch (e) {}
+      pill.style.transform = "translate3d(" + pos.x + "px,0,0)";
     }
     var link = nav.querySelector("a.is-on");
     if (link) {
-      var here = measure(link);
-      var prev = null;
-      try { prev = JSON.parse(sessionStorage.getItem("ax-pill") || "null"); } catch (e) {}
-      var slide = prev && prev.label && prev.label !== here.label && typeof prev.x === "number";
-      paint(slide ? prev : here, false);
-      if (slide) {
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () { paint(here, true); });
-        });
+      var hereLabel = labelOf(link);
+      var fromLabel = "";
+      try { fromLabel = sessionStorage.getItem("ax-pill-label") || ""; } catch (e) {}
+      var fromLink = null;
+      if (fromLabel && fromLabel !== hereLabel) {
+        var links = nav.querySelectorAll("a");
+        for (var i = 0; i < links.length; i++) {
+          if (labelOf(links[i]) === fromLabel) fromLink = links[i];
+        }
       }
-      remember(here);
-      function snap() {
+      pill.style.opacity = "1";
+      place(measure(fromLink || link));
+      if (fromLink) {
+        pill.getBoundingClientRect();
+        pill.classList.add("is-slide");
+        place(measure(link));
+      }
+      try { sessionStorage.setItem("ax-pill-label", hereLabel); } catch (e) {}
+      nav.addEventListener("click", function (event) {
+        var a = event.target.closest ? event.target.closest("a") : null;
+        if (!a || !nav.contains(a)) return;
+        var current = nav.querySelector("a.is-on") || a;
+        try { sessionStorage.setItem("ax-pill-label", labelOf(current)); } catch (err) {}
+      });
+      window.addEventListener("resize", function () {
+        pill.classList.remove("is-slide");
         var current = nav.querySelector("a.is-on");
-        if (!current) return;
-        var next = measure(current);
-        paint(next, false);
-        remember(next);
-      }
-      window.addEventListener("resize", snap);
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(function () { if (!slide) snap(); });
-      }
+        if (current) place(measure(current));
+      });
     }
   }
 
