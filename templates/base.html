@@ -3,37 +3,39 @@
 <head>
   <title>
     {%- if request.path == "/" -%}
-      SentinalsPrime
+      Arachnid Sentries
     {%- elif request.path == "/challenges" -%}
-      Challenges | SentinalsPrime
+      Challenges | Arachnid Sentries
     {%- elif request.path == "/scoreboard" -%}
-      Scoreboard | SentinalsPrime
+      Scoreboard | Arachnid Sentries
     {%- elif request.path == "/users" -%}
-      Users | SentinalsPrime
+      Users | Arachnid Sentries
     {%- elif request.path.startswith("/users/") -%}
-      User Profile | SentinalsPrime
+      User Profile | Arachnid Sentries
     {%- elif request.path == "/teams" -%}
-      Teams | SentinalsPrime
+      Teams | Arachnid Sentries
     {%- elif request.path.startswith("/teams/") -%}
-      Team Profile | SentinalsPrime
+      Team Profile | Arachnid Sentries
     {%- elif request.path == "/profile" -%}
-      Profile | SentinalsPrime
+      Profile | Arachnid Sentries
     {%- elif request.path == "/settings" -%}
-      Settings | SentinalsPrime
+      Settings | Arachnid Sentries
     {%- elif request.path == "/notifications" -%}
-      Notifications | SentinalsPrime
+      Notifications | Arachnid Sentries
     {%- elif request.path == "/login" -%}
-      Login | SentinalsPrime
+      Login | Arachnid Sentries
     {%- elif request.path == "/register" -%}
-      Register | SentinalsPrime
+      Register | Arachnid Sentries
     {%- elif request.path.startswith("/reset_password") -%}
-      Reset Password | SentinalsPrime
+      Reset Password | Arachnid Sentries
     {%- elif request.path.startswith("/confirm") -%}
-      Confirm Account | SentinalsPrime
+      Confirm Account | Arachnid Sentries
     {%- elif request.path.startswith("/page/") -%}
-      {{ title | default("Page") }} | SentinalsPrime
+      {{ title | default("Page") }} | Arachnid Sentries
+    {%- elif request.path == "/rules" -%}
+      Rules | Arachnid Sentries
     {%- else -%}
-      SentinalsPrime
+      Arachnid Sentries
     {%- endif -%}
   </title>
 
@@ -156,6 +158,9 @@
     .ax-collab span { color: #dc2626; }
     .ax-lead { max-width: 36rem; margin: 12px auto 0; color: #cbd5e1; font-size: 14px; line-height: 1.6; }
     .ax-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
+    .ax-sponsor { margin-top: 48px; }
+    .ax-sponsor .ax-kicker { margin-bottom: 8px; }
+    .ax-sponsor-name { margin: 0; color: #f8fafc; font-size: 15px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
     .ax-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none !important; }
     .ax-go-red { color: #f8fafc !important; border: 1px solid #ff6b6b; background: linear-gradient(180deg, #ff4d4d 0%, #dc2626 48%, #991b1b 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(220,38,38,.35); }
     .ax-go-line { color: #f8fafc !important; border: 1px solid rgba(248,113,113,.7); background: linear-gradient(180deg, #1a1a1a, #070707); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
