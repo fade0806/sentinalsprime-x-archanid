@@ -11,7 +11,7 @@
           <circle cx="50" cy="50" r="3" fill="#dc2626"/>
         </svg>
         <span class="ax-brand-copy">
-          <span class="ax-brand-title">Sentinals<span>Prime</span><span class="ax-x">×</span>Arachnid</span>
+          <span class="ax-brand-title">Arachnid <span>Sentries</span></span>
           <span class="ax-brand-sub">Joint range · every category</span>
         </span>
       </a>
@@ -28,9 +28,21 @@
 
       <div class="ax-account">
         {% if authed() %}
-          <a class="ax-btn ax-btn-line" href="{{ url_for('users.private') }}">Profile</a>
           {% if is_admin() %}<a class="ax-btn ax-btn-red" href="{{ url_for('admin.view') }}">Admin</a>{% endif %}
           <a class="ax-btn ax-btn-line" href="{{ url_for('auth.logout') }}">Logout</a>
+          <div class="ax-user">
+            <button type="button" class="ax-avatar" id="ax-avatar" aria-label="Account" aria-haspopup="menu" aria-expanded="false" aria-controls="ax-account-menu">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.1" fill="currentColor"/>
+                <path d="M5.2 19.4c1-3.3 3.4-4.9 6.8-4.9s5.8 1.6 6.8 4.9" fill="currentColor"/>
+              </svg>
+            </button>
+            <div class="ax-pop" id="ax-account-menu" role="menu" hidden>
+              <p class="ax-pop-email">{{ User.email }}</p>
+              <a role="menuitem" href="{{ url_for('users.private') }}">Profile</a>
+              <a role="menuitem" href="{{ url_for('auth.logout') }}">Logout</a>
+            </div>
+          </div>
         {% else %}
           {% if registration_visible() %}<a class="ax-btn ax-btn-red" href="{{ url_for('auth.register') }}">Register</a>{% endif %}
           <a class="ax-btn ax-btn-line" href="{{ url_for('auth.login') }}">Login</a>
@@ -40,13 +52,62 @@
   </div>
 </header>
 <style>
-  .ax-bar-frame { max-width: 1320px; }
+  .ax-bar, .ax-bar-frame, .ax-bar-inner { overflow: visible; }
+  .ax-bar-frame { max-width: 1360px; }
   .ax-nav a {
     width: auto;
     padding: 0 14px;
     letter-spacing: .08em;
     white-space: nowrap;
   }
+  .ax-account { align-items: center; }
+  .ax-user { position: relative; }
+  .ax-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid rgba(220,38,38,.75);
+    background: #111;
+    color: #f8fafc;
+    cursor: pointer;
+  }
+  .ax-avatar svg { width: 18px; height: 18px; }
+  .ax-pop {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 80;
+    min-width: 230px;
+    padding: 8px;
+    border-radius: 16px;
+    border: 1px solid rgba(220,38,38,.55);
+    background: #0c0c0c;
+    box-shadow: 0 16px 40px rgba(0,0,0,.55);
+  }
+  .ax-pop-email {
+    margin: 0;
+    padding: 8px 10px 10px;
+    color: #94a3b8;
+    font-size: 12px;
+    letter-spacing: .02em;
+    word-break: break-all;
+  }
+  .ax-pop a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: #f8fafc !important;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-decoration: none !important;
+  }
+  .ax-pop a:hover { background: rgba(220,38,38,.16); }
   @media (max-width: 1100px) {
     .ax-brand-sub { display: none; }
     .ax-nav a { padding: 0 10px; letter-spacing: .06em; }
@@ -59,15 +120,36 @@
 (function () {
   var nav = document.getElementById("ax-nav");
   var pill = document.getElementById("ax-pill");
-  if (!nav || !pill) return;
-  var current = nav.querySelector("a.is-on");
-  function move(link) {
-    if (!link) { pill.style.opacity = "0"; return; }
-    pill.style.opacity = "1";
-    pill.style.width = link.offsetWidth + "px";
-    pill.style.transform = "translateX(" + link.offsetLeft + "px)";
+  if (nav && pill) {
+    var current = nav.querySelector("a.is-on");
+    function move(link) {
+      if (!link) { pill.style.opacity = "0"; return; }
+      pill.style.opacity = "1";
+      pill.style.width = link.offsetWidth + "px";
+      pill.style.transform = "translateX(" + link.offsetLeft + "px)";
+    }
+    move(current);
+    window.addEventListener("resize", function () { move(nav.querySelector("a.is-on")); });
   }
-  move(current);
-  window.addEventListener("resize", function () { move(nav.querySelector("a.is-on")); });
+
+  var btn = document.getElementById("ax-avatar");
+  var menu = document.getElementById("ax-account-menu");
+  if (!btn || !menu) return;
+  function close() {
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+  }
+  btn.addEventListener("click", function (event) {
+    event.stopPropagation();
+    var open = menu.hidden;
+    menu.hidden = !open;
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", function (event) {
+    if (!menu.hidden && !menu.contains(event.target) && event.target !== btn) close();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") close();
+  });
 })();
 </script>
