@@ -12,9 +12,21 @@
     <a class="ax-go ax-go-line" href="{{ url_for('scoreboard.listing') }}">View scoreboard</a>
   </div>
   <aside class="ax-sponsor">
-    <p class="ax-sponsor-kicker">Infrastructure sponsor</p>
-    <p class="ax-sponsor-name">SentinelsPrime</p>
-    <p class="ax-sponsor-note">Platform and hosting</p>
+    <span class="ax-sponsor-mark" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="none">
+        <path d="M50 5 L70 20 V35 H85 L90 60 L70 80 L50 95 L30 80 L10 60 L15 35 H30 V20 Z" fill="#050505" stroke="#dc2626" stroke-width="4"/>
+        <path d="M42 20 H58 L50 35 Z" fill="#dc2626"/>
+        <path d="M28 45 L42 50 L28 55 Z" fill="#60a5fa"/>
+        <path d="M72 45 L58 50 L72 55 Z" fill="#60a5fa"/>
+        <path d="M40 65 L50 72 L60 65 V78 L50 85 L40 78 Z" fill="#171717" stroke="#dc2626" stroke-width="2"/>
+        <circle cx="50" cy="50" r="3" fill="#dc2626"/>
+      </svg>
+    </span>
+    <div class="ax-sponsor-copy">
+      <p class="ax-sponsor-kicker">Infrastructure sponsor</p>
+      <p class="ax-sponsor-name">SentinelsPrime</p>
+      <p class="ax-sponsor-note">Platform and hosting</p>
+    </div>
   </aside>
   <div class="ax-lanes">
     <article><span class="ax-ico"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#dc2626" stroke-width="2"><path d="M4 17 10 11 4 5"/><path d="M12 19h8"/></svg></span><h2>Exploitation matrix</h2><p>Find the bug, use it, and take the flag from the system.</p><b></b></article>
