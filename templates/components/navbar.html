@@ -28,6 +28,7 @@
 
       <div class="ax-account">
         {% if authed() %}
+          <a class="ax-btn ax-btn-line" href="{{ url_for('users.private') }}">Profile</a>
           {% if is_admin() %}<a class="ax-btn ax-btn-red" href="{{ url_for('admin.view') }}">Admin</a>{% endif %}
           <a class="ax-btn ax-btn-line" href="{{ url_for('auth.logout') }}">Logout</a>
         {% else %}
