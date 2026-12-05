@@ -55,7 +55,7 @@
 <style>
   .ax-bar, .ax-bar-frame, .ax-bar-inner { overflow: visible; }
   .ax-bar-frame { max-width: 1360px; }
-  .ax-pill { transition: none !important; }
+  .ax-nav a { transition: color .38s ease; }
   .ax-nav a {
     width: auto;
     padding: 0 14px;
@@ -123,19 +123,50 @@
   var nav = document.getElementById("ax-nav");
   var pill = document.getElementById("ax-pill");
   if (nav && pill) {
-    function place() {
-      var link = nav.querySelector("a.is-on");
-      if (!link) { pill.style.opacity = "0"; return; }
+    var ease = "transform .42s cubic-bezier(.22,1,.36,1), width .42s cubic-bezier(.22,1,.36,1)";
+    function measure(link) {
       var navBox = nav.getBoundingClientRect();
       var box = link.getBoundingClientRect();
-      pill.style.transition = "none";
-      pill.style.opacity = "1";
-      pill.style.width = box.width + "px";
-      pill.style.transform = "translateX(" + (box.left - navBox.left) + "px)";
+      return {
+        label: (link.textContent || "").replace(/\s+/g, " ").trim(),
+        x: box.left - navBox.left,
+        w: box.width
+      };
     }
-    place();
-    window.addEventListener("resize", place);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    function paint(pos, animate) {
+      pill.style.transition = animate ? ease : "none";
+      pill.style.opacity = "1";
+      pill.style.width = pos.w + "px";
+      pill.style.transform = "translateX(" + pos.x + "px)";
+    }
+    function remember(pos) {
+      try { sessionStorage.setItem("ax-pill", JSON.stringify(pos)); } catch (e) {}
+    }
+    var link = nav.querySelector("a.is-on");
+    if (link) {
+      var here = measure(link);
+      var prev = null;
+      try { prev = JSON.parse(sessionStorage.getItem("ax-pill") || "null"); } catch (e) {}
+      var slide = prev && prev.label && prev.label !== here.label && typeof prev.x === "number";
+      paint(slide ? prev : here, false);
+      if (slide) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { paint(here, true); });
+        });
+      }
+      remember(here);
+      function snap() {
+        var current = nav.querySelector("a.is-on");
+        if (!current) return;
+        var next = measure(current);
+        paint(next, false);
+        remember(next);
+      }
+      window.addEventListener("resize", snap);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { if (!slide) snap(); });
+      }
+    }
   }
 
   var btn = document.getElementById("ax-avatar");
