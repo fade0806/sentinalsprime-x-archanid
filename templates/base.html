@@ -160,31 +160,44 @@
     .ax-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
     .ax-sponsor {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 16px;
       width: fit-content;
-      margin: 56px auto 0;
-      padding: 22px 48px 20px;
-      border-radius: 18px;
-      border: 1px solid rgba(245, 197, 66, .7);
+      margin: 48px auto 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .ax-sponsor-rule {
+      width: 36px;
+      height: 1px;
+      background: #f5c542;
+    }
+    .ax-sponsor-copy {
+      min-width: 240px;
+      padding: 14px 28px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 197, 66, .85);
       background: #070707;
-      box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 16px 40px rgba(0,0,0,.55), 0 0 32px rgba(245, 197, 66, .16);
+      box-shadow: 0 12px 28px rgba(0,0,0,.45);
+      text-align: center;
     }
     .ax-sponsor-kicker {
-      margin: 0;
+      margin: 0 0 6px;
       color: #f5c542;
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: .32em;
+      letter-spacing: .28em;
       text-transform: uppercase;
     }
     .ax-sponsor-name {
       margin: 0;
       color: #fff;
-      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: .16em;
+      letter-spacing: .14em;
       text-transform: uppercase;
       line-height: 1;
     }
