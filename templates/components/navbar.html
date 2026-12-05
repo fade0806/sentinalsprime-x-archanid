@@ -21,6 +21,8 @@
         <a data-ax href="{{ url_for('views.static_html', route='/') }}" {% if request.path == '/' %}class="is-on" aria-current="page"{% endif %}>Home</a>
         <a data-ax href="{{ url_for('challenges.listing') }}" {% if request.endpoint == 'challenges.listing' %}class="is-on" aria-current="page"{% endif %}>Challenges</a>
         <a data-ax href="{{ url_for('scoreboard.listing') }}" {% if request.endpoint == 'scoreboard.listing' %}class="is-on" aria-current="page"{% endif %}>Scoreboard</a>
+        <a data-ax href="{{ url_for('users.listing') }}" {% if request.path == '/users' or request.path.startswith('/users/') %}class="is-on" aria-current="page"{% endif %}>Users</a>
+        <a data-ax href="{{ url_for('views.notifications') }}" {% if request.path == '/notifications' %}class="is-on" aria-current="page"{% endif %}>Notifications</a>
         <a data-ax href="{{ url_for('views.static_html', route='rules') }}" {% if request.path.endswith('/rules') %}class="is-on" aria-current="page"{% endif %}>Rules</a>
       </nav>
 
@@ -36,6 +38,22 @@
     </div>
   </div>
 </header>
+<style>
+  .ax-bar-frame { max-width: 1320px; }
+  .ax-nav a {
+    width: auto;
+    padding: 0 14px;
+    letter-spacing: .08em;
+    white-space: nowrap;
+  }
+  @media (max-width: 1100px) {
+    .ax-brand-sub { display: none; }
+    .ax-nav a { padding: 0 10px; letter-spacing: .06em; }
+  }
+  @media (max-width: 980px) {
+    .ax-nav a { width: auto; }
+  }
+</style>
 <script>
 (function () {
   var nav = document.getElementById("ax-nav");
