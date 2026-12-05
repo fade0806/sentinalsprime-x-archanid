@@ -162,7 +162,8 @@
       display: flex;
       align-items: center;
       gap: 16px;
-      width: min(480px, calc(100% - 32px));
+      width: max-content;
+      max-width: calc(100% - 32px);
       margin: 56px auto 0;
       padding: 14px 22px 14px 14px;
       text-align: left;
@@ -353,6 +354,59 @@
 
   <canvas id="ax-back" aria-hidden="true"></canvas>
   <canvas id="ax-front" aria-hidden="true"></canvas>
+  {% include "components/navbar.html" %}
+
+  <main role="main" class="sp-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "components/snackbar.html" %}
+
+  <footer class="sp-footer">
+    <div class="sp-footer-brand">
+      <span class="sp-footer-dot"></span>
+      <strong>POWERED BY SENTINALSPRIME</strong>
+      <span class="sp-footer-dot"></span>
+    </div>
+    <p>NUST MCS · SentinalsPrime &copy; <span id="sp-year"></span></p>
+  </footer>
+
+  {% include "components/notifications.html" %}
+
+  {% block scripts %}
+    {{ Assets.js("assets/js/page.js") }}
+  {% endblock %}
+
+  {{ Plugins.scripts }}
+  {{ Configs.theme_footer }}
+
+  <script>
+    document.getElementById("sp-year").textContent = new Date().getFullYear();
+  </script>
+  <style>
+    .sp-scoreboard-table-wrap,
+    table.sp-scoreboard-table,
+    table.sp-scoreboard-table thead,
+    table.sp-scoreboard-table thead tr,
+    table.sp-scoreboard-table th {
+      background: #0a0a0a !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    .sp-scoreboard-table-wrap {
+      border: 1px solid rgba(220,38,38,.4) !important;
+      background: #0a0a0a !important;
+    }
+    table.sp-scoreboard-table tbody td {
+      background: #0a0a0a !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    table.sp-scoreboard-table tbody tr.ax-row-1 td { background: #161308 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-2 td { background: #121418 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-3 td { background: #1a120c !important; }
+  </style>
+
   <script>
     window.AX_HUNTER = "{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/hunter.webp') }}";
     window.AX_HANGER = "{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/hanger.webp') }}";
@@ -644,57 +698,5 @@
 })();
 
   </script>
-  {% include "components/navbar.html" %}
-
-  <main role="main" class="sp-main">
-    {% block content %}{% endblock %}
-  </main>
-
-  {% include "components/snackbar.html" %}
-
-  <footer class="sp-footer">
-    <div class="sp-footer-brand">
-      <span class="sp-footer-dot"></span>
-      <strong>POWERED BY SENTINALSPRIME</strong>
-      <span class="sp-footer-dot"></span>
-    </div>
-    <p>NUST MCS · SentinalsPrime &copy; <span id="sp-year"></span></p>
-  </footer>
-
-  {% include "components/notifications.html" %}
-
-  {% block scripts %}
-    {{ Assets.js("assets/js/page.js") }}
-  {% endblock %}
-
-  {{ Plugins.scripts }}
-  {{ Configs.theme_footer }}
-
-  <script>
-    document.getElementById("sp-year").textContent = new Date().getFullYear();
-  </script>
-  <style>
-    .sp-scoreboard-table-wrap,
-    table.sp-scoreboard-table,
-    table.sp-scoreboard-table thead,
-    table.sp-scoreboard-table thead tr,
-    table.sp-scoreboard-table th {
-      background: #0a0a0a !important;
-      background-image: none !important;
-      box-shadow: none !important;
-    }
-    .sp-scoreboard-table-wrap {
-      border: 1px solid rgba(220,38,38,.4) !important;
-      background: #0a0a0a !important;
-    }
-    table.sp-scoreboard-table tbody td {
-      background: #0a0a0a !important;
-      background-image: none !important;
-      box-shadow: none !important;
-    }
-    table.sp-scoreboard-table tbody tr.ax-row-1 td { background: #161308 !important; }
-    table.sp-scoreboard-table tbody tr.ax-row-2 td { background: #121418 !important; }
-    table.sp-scoreboard-table tbody tr.ax-row-3 td { background: #1a120c !important; }
-  </style>
 </body>
 </html>
