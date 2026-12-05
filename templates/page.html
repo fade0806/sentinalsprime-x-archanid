@@ -11,14 +11,11 @@
     <a class="ax-go ax-go-red" href="{{ url_for('challenges.listing') }}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg> Enter challenges</a>
     <a class="ax-go ax-go-line" href="{{ url_for('scoreboard.listing') }}">View scoreboard</a>
   </div>
-  <div class="ax-sponsor">
-    <span class="ax-sponsor-rule" aria-hidden="true"></span>
-    <div class="ax-sponsor-copy">
-      <p class="ax-sponsor-kicker">Infra sponsor</p>
-      <p class="ax-sponsor-name">SentinelsPrime</p>
-    </div>
-    <span class="ax-sponsor-rule" aria-hidden="true"></span>
-  </div>
+  <aside class="ax-sponsor">
+    <p class="ax-sponsor-kicker">Infrastructure sponsor</p>
+    <p class="ax-sponsor-name">SentinelsPrime</p>
+    <p class="ax-sponsor-note">Platform and hosting</p>
+  </aside>
   <div class="ax-lanes">
     <article><span class="ax-ico"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#dc2626" stroke-width="2"><path d="M4 17 10 11 4 5"/><path d="M12 19h8"/></svg></span><h2>Exploitation matrix</h2><p>Find the bug, use it, and take the flag from the system.</p><b></b></article>
     <article><span class="ax-ico"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#dc2626" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><h2>Defensive grid</h2><p>Read the log, the packet, or the file, and show what happened.</p><b></b></article>
