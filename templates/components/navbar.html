@@ -16,8 +16,8 @@
         </span>
       </a>
 
-      <nav class="ax-nav" id="ax-nav" aria-label="Primary">
-        <span class="ax-pill" id="ax-pill" aria-hidden="true"></span>
+      <nav class="ax-nav" id="ax-nav" aria-label="Primary" style="--tabs:6;--index:0">
+        <span class="ax-pill" id="ax-pill" aria-hidden="true"><i></i></span>
         <a data-ax href="{{ url_for('views.static_html', route='/') }}" {% if request.path == '/' %}class="is-on" aria-current="page"{% endif %}>Home</a>
         <a data-ax href="{{ url_for('challenges.listing') }}" {% if request.endpoint == 'challenges.listing' %}class="is-on" aria-current="page"{% endif %}>Challenges</a>
         <a data-ax href="{{ url_for('scoreboard.listing') }}" {% if request.endpoint == 'scoreboard.listing' %}class="is-on" aria-current="page"{% endif %}>Scoreboard</a>
@@ -55,9 +55,38 @@
 <style>
   .ax-bar, .ax-bar-frame, .ax-bar-inner { overflow: visible; }
   .ax-bar-frame { max-width: 1360px; }
-  #ax-pill { transition: none !important; }
-  #ax-pill.is-slide { transition: transform .18s cubic-bezier(.2,.8,.2,1), width .18s cubic-bezier(.2,.8,.2,1) !important; }
-  .ax-nav a { transition: color .18s ease; }
+  #ax-nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+  }
+  #ax-nav a {
+    width: auto;
+    min-width: 0;
+    padding: 0 6px;
+    transition: color .3s ease;
+  }
+  #ax-pill {
+    top: 4px;
+    bottom: 4px;
+    left: 6px;
+    height: auto;
+    width: calc((100% - 12px) / 6);
+    opacity: 1;
+    transform: translateX(calc(var(--index) * 100%));
+    transition: transform .48s cubic-bezier(.22, 1, .36, 1);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  #ax-nav.is-instant #ax-pill { transition: none !important; }
+  #ax-pill i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 18%, rgba(255,255,255,.72) 50%, transparent 82%);
+    transform: translateX(-130%);
+  }
+  #ax-nav.is-sheen #ax-pill i { animation: ax-sheen .72s ease; }
+  @keyframes ax-sheen { to { transform: translateX(130%); } }
   .ax-nav a {
     width: auto;
     padding: 0 14px;
@@ -125,50 +154,31 @@
   var nav = document.getElementById("ax-nav");
   var pill = document.getElementById("ax-pill");
   if (nav && pill) {
-    function labelOf(link) {
-      return (link.textContent || "").replace(/\s+/g, " ").trim();
-    }
-    function measure(link) {
-      var navBox = nav.getBoundingClientRect();
-      var box = link.getBoundingClientRect();
-      return { x: box.left - navBox.left, w: box.width };
-    }
-    function place(pos) {
-      pill.style.width = pos.w + "px";
-      pill.style.transform = "translate3d(" + pos.x + "px,0,0)";
-    }
-    var link = nav.querySelector("a.is-on");
-    if (link) {
-      var hereLabel = labelOf(link);
-      var fromLabel = "";
-      try { fromLabel = sessionStorage.getItem("ax-pill-label") || ""; } catch (e) {}
-      var fromLink = null;
-      if (fromLabel && fromLabel !== hereLabel) {
-        var links = nav.querySelectorAll("a");
-        for (var i = 0; i < links.length; i++) {
-          if (labelOf(links[i]) === fromLabel) fromLink = links[i];
-        }
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a"));
+    var current = nav.querySelector("a.is-on");
+    var index = Math.max(0, links.indexOf(current));
+    nav.style.setProperty("--tabs", String(links.length));
+    nav.classList.add("is-instant");
+    nav.style.setProperty("--index", String(index));
+    nav.getBoundingClientRect();
+    nav.classList.remove("is-instant");
+    nav.addEventListener("click", function (event) {
+      var a = event.target.closest ? event.target.closest("a") : null;
+      if (!a || links.indexOf(a) < 0) return;
+      var next = links.indexOf(a);
+      if (next === index) return;
+      event.preventDefault();
+      index = next;
+      nav.style.setProperty("--index", String(next));
+      nav.classList.remove("is-sheen");
+      nav.getBoundingClientRect();
+      nav.classList.add("is-sheen");
+      for (var i = 0; i < links.length; i++) {
+        if (i === next) links[i].classList.add("is-on");
+        else links[i].classList.remove("is-on");
       }
-      pill.style.opacity = "1";
-      place(measure(fromLink || link));
-      if (fromLink) {
-        pill.getBoundingClientRect();
-        pill.classList.add("is-slide");
-        place(measure(link));
-      }
-      try { sessionStorage.setItem("ax-pill-label", hereLabel); } catch (e) {}
-      nav.addEventListener("click", function (event) {
-        var a = event.target.closest ? event.target.closest("a") : null;
-        if (!a || !nav.contains(a)) return;
-        var current = nav.querySelector("a.is-on") || a;
-        try { sessionStorage.setItem("ax-pill-label", labelOf(current)); } catch (err) {}
-      });
-      window.addEventListener("resize", function () {
-        pill.classList.remove("is-slide");
-        var current = nav.querySelector("a.is-on");
-        if (current) place(measure(current));
-      });
-    }
+      window.setTimeout(function () { window.location.href = a.href; }, 320);
+    });
   }
 
   var btn = document.getElementById("ax-avatar");
