@@ -340,7 +340,7 @@
   }
 
   function fit(canvas, ctx) {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = 1;
     canvas.width = Math.floor(window.innerWidth * dpr);
     canvas.height = Math.floor(window.innerHeight * dpr);
     canvas.style.width = "100%";
@@ -466,6 +466,9 @@
 
   function frame(now) {
     if (!running) return;
+    if (document.hidden) { running = false; return; }
+    if (now - frame.last < 40) { requestAnimationFrame(frame); return; }
+    frame.last = now;
     var time = reduced ? 0 : now / 1000;
     var w = window.innerWidth;
     var h = window.innerHeight;
@@ -569,12 +572,20 @@
     pointer.down = true;
     anchor = { x: event.clientX, y: event.clientY, life: 70 };
   }
-  layout();
-  window.addEventListener("resize", layout);
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerdown", onDown);
-  window.addEventListener("pointerup", function () { pointer.down = false; });
-  requestAnimationFrame(frame);
+  function boot() {
+    layout();
+    window.addEventListener("resize", layout);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", function () { pointer.down = false; });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { running = false; return; }
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    });
+    requestAnimationFrame(frame);
+  }
+  if (window.requestIdleCallback) requestIdleCallback(boot, { timeout: 700 });
+  else setTimeout(boot, 50);
 })();
 
   </script>
