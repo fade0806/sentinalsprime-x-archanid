@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 
 {% block content %}
-
+{% if request.path == "/rules" or request.path == "/rules/" %}
+  {% include "components/rules.html" %}
+{% else %}
 <div class="container">
 	<div class="row">
 		<div class="col-md-12">
@@ -14,6 +16,5 @@
 		</div>
 	</div>
 </div>
-
-
+{% endif %}
 {% endblock %}
