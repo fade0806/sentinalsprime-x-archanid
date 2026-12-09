@@ -1,1 +1,740 @@
-PLACEHOLDER - will fix if needed
+<!DOCTYPE html>
+<html>
+<head>
+  <title>
+    {%- if request.path == "/" -%}
+      Arachnid Sentries
+    {%- elif request.path == "/challenges" -%}
+      Challenges | Arachnid Sentries
+    {%- elif request.path == "/scoreboard" -%}
+      Scoreboard | Arachnid Sentries
+    {%- elif request.path == "/users" -%}
+      Users | Arachnid Sentries
+    {%- elif request.path.startswith("/users/") -%}
+      User Profile | Arachnid Sentries
+    {%- elif request.path == "/teams" -%}
+      Teams | Arachnid Sentries
+    {%- elif request.path.startswith("/teams/") -%}
+      Team Profile | Arachnid Sentries
+    {%- elif request.path == "/profile" -%}
+      Profile | Arachnid Sentries
+    {%- elif request.path == "/settings" -%}
+      Settings | Arachnid Sentries
+    {%- elif request.path == "/notifications" -%}
+      Notifications | Arachnid Sentries
+    {%- elif request.path == "/login" -%}
+      Login | Arachnid Sentries
+    {%- elif request.path == "/register" -%}
+      Register | Arachnid Sentries
+    {%- elif request.path.startswith("/reset_password") -%}
+      Reset Password | Arachnid Sentries
+    {%- elif request.path.startswith("/confirm") -%}
+      Confirm Account | Arachnid Sentries
+    {%- elif request.path.startswith("/page/") -%}
+      {{ title | default("Page") }} | Arachnid Sentries
+    {%- elif request.path == "/rules" -%}
+      Rules | Arachnid Sentries
+    {%- else -%}
+      Arachnid Sentries
+    {%- endif -%}
+  </title>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050505">
+  <style>
+    @font-face {
+      font-family: "Space Mono";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='fonts/space-mono-400.woff2') }}") format("woff2");
+    }
+    @font-face {
+      font-family: "Space Mono";
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url("{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='fonts/space-mono-700.woff2') }}") format("woff2");
+    }
+  </style>
+
+  <link rel="icon" type="image/svg+xml"
+        href="{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/favicon.svg') }}?v=final1">
+  <link rel="icon" type="image/png" sizes="32x32"
+        href="{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/favicon-32x32.png') }}?v=final1">
+  <link rel="icon" type="image/x-icon"
+        href="{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/favicon.ico') }}?v=final1">
+  <link rel="shortcut icon"
+        href="{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/favicon.ico') }}?v=final1">
+  <link rel="apple-touch-icon" sizes="180x180"
+        href="{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/apple-touch-icon.png') }}?v=final1">
+
+  {{ meta | safe }}
+
+  {% block stylesheets %}
+    {{ Assets.css("assets/scss/main.scss") }}
+  {% endblock %}
+
+  {{ Plugins.styles }}
+
+  <style id="sentinalsprime-modal-critical">
+    .sp-main,
+    .sp-main .container,
+    .sp-page-shell,
+    .sp-challenges-root {
+      z-index: auto !important;
+      isolation: auto !important;
+    }
+
+    .modal-backdrop,
+    .modal-backdrop.show {
+      pointer-events: none !important;
+    }
+
+    .modal,
+    .modal.show,
+    .modal-dialog,
+    .modal-content,
+    .modal-body,
+    .modal-footer,
+    .modal-header {
+      pointer-events: auto !important;
+    }
+
+    .sp-main .modal,
+    #challenge-window {
+      z-index: 2000 !important;
+    }
+
+    [x-cloak] {
+      display: none !important;
+    }
+  </style>
+
+  {{ Assets.js("assets/js/color_mode_switcher.js", type=None) }}
+
+  <script type="text/javascript">
+    window.init = {
+      'urlRoot': "{{ request.script_root }}",
+      'csrfNonce': "{{ Session.nonce }}",
+      'userMode': "{{ Configs.user_mode }}",
+      'userId': {{ Session.id }},
+      'userName': {{ User.name | tojson }},
+      'userEmail': {{ User.email | tojson }},
+      'userVerified': {{ User.verified | tojson }},
+      'teamId': {{ Team.id | tojson }},
+      'teamName': {{ Team.name | tojson }},
+      'start': {{ Configs.start | tojson }},
+      'end': {{ Configs.end | tojson }},
+      'themeSettings': {{ Configs.theme_settings | tojson }},
+      'eventSounds': [
+        "/themes/sentinalsprime-x-archanid/static/sounds/notification.webm",
+        "/themes/sentinalsprime-x-archanid/static/sounds/notification.mp3"
+      ]
+    };
+  </script>
+
+  {{ Configs.theme_header }}
+</head>
+<body class="sp-body">
+  <div class="ax-glow" aria-hidden="true"></div>
+  <div class="sp-cinematic-glow" aria-hidden="true"></div>
+  <style>
+    #ax-back, #ax-front { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+    .sp-main, .sp-footer { position: relative; z-index: 2; }
+    .ax-bar { position: fixed; z-index: 50; top: 12px; left: 12px; right: 12px; }
+    .ax-bar-frame { max-width: 1152px; margin: 0 auto; padding: 1px; border-radius: 32px; background: linear-gradient(90deg, #ff6b6b, #7f1d1d, #f5c542); box-shadow: 0 16px 40px rgba(0,0,0,.55); }
+    .ax-bar-inner { height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 14px; border-radius: 31px; background: #070707; }
+    .ax-brand { display: flex; align-items: center; gap: 12px; text-decoration: none !important; min-width: 0; }
+    .ax-logo { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(220,38,38,.55)); }
+    .ax-brand-copy { display: flex; flex-direction: column; }
+    .ax-brand-title { color: #f8fafc; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1; }
+    .ax-brand-title span, .ax-x { color: #dc2626; }
+    .ax-x { padding: 0 6px; font-weight: 500; }
+    .ax-brand-sub { margin-top: 4px; color: #f87171; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .ax-nav { position: relative; display: flex; align-items: center; gap: 4px; margin: 0 auto; padding: 4px 6px; border-radius: 999px; background: rgba(255,255,255,.05); }
+    .ax-nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 104px; height: 36px; border-radius: 999px; color: #94a3b8 !important; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none !important; }
+    .ax-nav a.is-on { color: #f8fafc !important; }
+    .ax-pill { position: absolute; top: 4px; left: 0; height: 36px; border-radius: 999px; background: linear-gradient(180deg, #ff4d4d, #b91c1c); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); transition: transform .3s ease, width .3s ease, opacity .3s ease; opacity: 0; }
+    .ax-account { display: flex; gap: 8px; margin-left: auto; }
+    .ax-btn { display: inline-flex; align-items: center; justify-content: center; width: 104px; height: 36px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none !important; }
+    .ax-btn-red { color: #f8fafc !important; background: linear-gradient(180deg, #ff4d4d, #b91c1c); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px rgba(220,38,38,.35); }
+    .ax-btn-line { color: #f8fafc !important; background: #0c0c0c; border: 1px solid rgba(220,38,38,.7); }
+    .sp-main { padding-top: 92px !important; }
+    .sp-page-shell, .sp-challenges-page, .sp-scoreboard, .ax-score, .ax-hero, .sp-auth-page, .jumbotron, .sp-main > .jumbotron, .sp-main .jumbotron { padding-top: 4px !important; margin-top: 0 !important; }
+    .ax-hero { max-width: 1152px; margin: 0 auto; padding: 16px 24px 64px; text-align: center; }
+    .ax-kicker { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 24px; color: #f87171; font-size: 11px; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; }
+    .ax-kicker span { width: 32px; height: 1px; background: rgba(220,38,38,.6); }
+    .ax-hero h1 { margin: 0; color: #f8fafc; font-size: clamp(2.4rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: .18em; text-transform: uppercase; line-height: 1; }
+    .ax-hero h1 em { font-style: normal; color: #dc2626; }
+    .ax-collab { margin: 16px 0 0; color: #f8fafc; font-size: 14px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .ax-collab span { color: #dc2626; }
+    .ax-lead { max-width: 36rem; margin: 12px auto 0; color: #cbd5e1; font-size: 14px; line-height: 1.6; }
+    .ax-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
+    .ax-sponsor {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      margin: 56px auto 0;
+      padding: 20px 40px 20px 20px;
+      text-align: left;
+      background:
+        radial-gradient(100px 100px at 16% 50%, rgba(220, 38, 38, .32), transparent 72%),
+        linear-gradient(160deg, #1c1610 0%, #070707 58%);
+      border: 1px solid rgba(245, 197, 66, .85);
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 1px rgba(245, 197, 66, .18), 0 20px 44px rgba(0, 0, 0, .5);
+    }
+    .ax-sponsor::after {
+      content: "";
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, transparent, #f5c542, transparent);
+    }
+    .ax-sponsor-mark {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      background: #050505;
+      border: 1px solid rgba(220, 38, 38, .8);
+      box-shadow: inset 0 0 22px rgba(220, 38, 38, .35), 0 0 18px rgba(220, 38, 38, .2);
+    }
+    .ax-sponsor-mark svg { width: 50px; height: 50px; filter: drop-shadow(0 0 8px rgba(220, 38, 38, .45)); }
+    .ax-sponsor-copy { min-width: 0; padding-right: 12px; }
+    .ax-sponsor-kicker {
+      margin: 0;
+      color: #f5c542;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+    }
+    .ax-sponsor-name {
+      margin: 8px 0 0;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .ax-sponsor-name span { color: #ef4444; }
+    .ax-sponsor-note {
+      margin: 10px 0 0;
+      padding-top: 8px;
+      border-top: 1px solid rgba(245, 197, 66, .35);
+      color: #94a3b8;
+      font-size: 11px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .ax-rules { max-width: 980px; text-align: left; }
+    .ax-rules .ax-kicker, .ax-rules h1, .ax-rules .ax-lead { text-align: center; }
+    .ax-rule-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      list-style: none;
+      margin: 40px 0 0;
+      padding: 0;
+      counter-reset: rule;
+      background: transparent;
+      border: 0;
+    }
+    .ax-rule-list li {
+      counter-increment: rule;
+      display: block;
+      min-height: 0;
+      margin: 0;
+      padding: 18px 18px 18px 20px;
+      background: #070707;
+      border: 1px solid rgba(127, 29, 29, .75);
+      border-left: 3px solid #dc2626;
+      border-radius: 14px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.6;
+      letter-spacing: 0;
+      text-transform: none;
+      text-align: left;
+    }
+    .ax-rule-list li::before {
+      content: counter(rule, decimal-leading-zero);
+      display: block;
+      margin-bottom: 8px;
+      color: #dc2626;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+    }
+    .ax-rule-list strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .ax-rule-list p {
+      max-width: none;
+      margin: 8px 0 0;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.6;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    @media (max-width: 800px) {
+      .ax-rule-list { grid-template-columns: 1fr; }
+    }
+    .ax-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none !important; }
+    .ax-go-red { color: #f8fafc !important; border: 1px solid #ff6b6b; background: linear-gradient(180deg, #ff4d4d 0%, #dc2626 48%, #991b1b 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 18px rgba(220,38,38,.35); }
+    .ax-go-line { color: #f8fafc !important; border: 1px solid rgba(248,113,113,.7); background: linear-gradient(180deg, #1a1a1a, #070707); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+    .ax-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 64px; text-align: left; }
+    .ax-lanes article { position: relative; overflow: hidden; min-height: 160px; padding: 28px 24px 32px; border: 1px solid rgba(127,29,29,.7); background: #0a0a0a; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); transition: border-color .2s ease, box-shadow .2s ease; }
+    .ax-lanes article:hover { border-color: rgba(220,38,38,.85); box-shadow: 0 0 28px rgba(220,38,38,.16); }
+    .ax-lanes h2 { margin: 0; color: #f1f5f9; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .ax-lanes p { margin: 12px 0 0; color: #94a3b8; font-size: 13px; line-height: 1.65; opacity: .7; transition: opacity .2s ease; }
+    .ax-lanes article:hover p { opacity: 1; }
+    .ax-lanes b { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #dc2626; transition: width .5s ease; }
+    .ax-lanes article:hover b { width: 100%; }
+    .ax-ico { display: block; margin-bottom: 18px; color: #dc2626; font-size: 22px; line-height: 1; opacity: .8; transition: transform .3s ease, opacity .3s ease; }
+    .ax-lanes article:hover .ax-ico { opacity: 1; transform: scale(1.12); }
+    .sp-footer { background: #050505 !important; color: #94a3b8 !important; border-top: 1px solid rgba(127,29,29,.45) !important; }
+    .sp-footer strong { color: #ef4444 !important; letter-spacing: .2em; }
+    .sp-footer p { color: #94a3b8 !important; letter-spacing: .16em !important; }
+    .sp-footer p { letter-spacing: .08em; }
+    .ax-glow { position: fixed; top: -40px; left: 50%; z-index: 0; width: 1100px; height: 520px; transform: translateX(-50%); background: rgba(220,38,38,.18); filter: blur(120px); border-radius: 999px; pointer-events: none; }
+    body.sp-body, .ax-bar, .ax-hero, .sp-footer { font-family: "Space Mono", ui-monospace, monospace; }
+    .sp-main, .sp-footer, .sp-auth-page, .sp-scoreboard, .sp-page-shell, .sp-challenges-page, .sp-hex-grid, .jumbotron, .container { background: transparent !important; }
+    .sp-hex-grid, .sp-cinematic-glow { display: none !important; }
+    #ax-back, #ax-front { z-index: 0 !important; }
+    .sp-main, .ax-hero, .ax-lanes article, .sp-auth-card, .sp-scoreboard { position: relative; z-index: 3; }
+    .ax-ico { display: block; margin-bottom: 18px; color: #dc2626; font-size: 22px; line-height: 1; opacity: .8; transition: transform .3s ease, opacity .3s ease; }
+    .sp-auth-card { border-radius: 24px !important; background: #070707 !important; border: 1px solid rgba(220,38,38,.45) !important; box-shadow: 0 16px 40px rgba(0,0,0,.45) !important; }
+    .sp-corner { display: none !important; }
+    .sp-input { border-radius: 12px !important; }
+    .sp-submit, .ax-auth .btn-primary { width: 100%; border: 0 !important; border-radius: 999px !important; clip-path: none !important; background: linear-gradient(180deg, #ff4d4d, #991b1b) !important; color: #fff !important; letter-spacing: .14em; }
+    .ax-auth { max-width: 440px; margin: 24px auto 48px; padding: 0 16px; }
+    .ax-auth h1 { margin: 8px 0 0; color: #f8fafc; font-size: 32px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .ax-auth .ax-kicker { justify-content: flex-start; }
+    .ax-auth .form-control, .ax-auth .sp-input { min-height: 44px; border-radius: 12px !important; background: #111 !important; border: 1px solid rgba(127,29,29,.7) !important; color: #f8fafc !important; }
+    .ax-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; align-items: end; max-width: 920px; margin: 28px auto 8px; }
+    .ax-place { text-align: center; }
+    .ax-place img { width: min(100%, 220px); height: auto; }
+    .ax-place-1 { order: 2; }
+    .ax-place-1 img { width: min(100%, 280px); }
+    .ax-place-2 { order: 1; }
+    .ax-place-3 { order: 3; }
+    .ax-place h2 { margin: 8px 0 0; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; }
+    .ax-place-1 h2 { color: #f5c542; }
+    .ax-place-2 h2 { color: #e7edf5; }
+    .ax-place-3 h2 { color: #e08a3c; }
+    .ax-place p { color: #94a3b8; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .sp-scoreboard-title, .sp-page-title { letter-spacing: .16em !important; text-transform: uppercase; }
+    button.challenge-button.sp-challenge-card { position: relative !important; min-height: 112px !important; padding: 20px 16px !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; text-align: left !important; background: #0a0a0a !important; background-image: none !important; background-color: #0a0a0a !important; border: 1px solid rgba(127,29,29,.75) !important; border-radius: 16px !important; box-shadow: none !important; color: #f8fafc !important; }
+    button.challenge-button.sp-challenge-card:hover { border-color: #dc2626 !important; background: #0a0a0a !important; background-image: none !important; transform: none !important; box-shadow: 0 0 20px rgba(220,38,38,.15) !important; }
+    button.challenge-button.sp-challenge-card.challenge-solved { border: 1px solid #dc2626 !important; background: rgba(63,16,16,.42) !important; background-image: none !important; background-color: rgba(63,16,16,.42) !important; box-shadow: 0 0 18px rgba(220,38,38,.22), inset 0 0 28px rgba(220,38,38,.16) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    button.challenge-button.sp-challenge-card.challenge-solved::after { content: "✓" !important; position: absolute; top: 12px; right: 14px; color: #ef4444 !important; font-size: 16px; font-weight: 800; letter-spacing: 0 !important; background: none !important; }
+    .sp-challenge-name, button.sp-challenge-card.challenge-solved .sp-challenge-name { margin: 0 !important; text-align: left !important; font-size: 14px !important; font-weight: 800 !important; color: #f8fafc !important; }
+    .sp-challenge-value, button.sp-challenge-card.challenge-solved .sp-challenge-value { margin-top: 8px !important; text-align: left !important; font-size: 16px !important; font-weight: 800 !important; color: #dc2626 !important; }
+    .sp-challenge-solves { margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
+    .sp-category-title { color: #f8fafc !important; letter-spacing: .16em !important; font-size: 20px !important; }
+    .ax-chart-hidden { margin: 12px 0 0; padding: 14px 18px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; background: rgba(8,8,10,.72); color: #94a3b8; }
+    .sp-scoreboard-table-wrap { margin-top: 24px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; overflow: hidden; background: #050505 !important; }
+    table.sp-scoreboard-table { margin: 0 !important; background: #050505 !important; --bs-table-bg: #050505; --bs-table-striped-bg: #050505; --bs-table-accent-bg: transparent; --bs-table-color: #f8fafc; --bs-table-border-color: rgba(255,255,255,.1); }
+    table.sp-scoreboard-table > :not(caption) > * > * { box-shadow: none !important; }
+    table.sp-scoreboard-table thead th { background: #0a0a0a !important; background-image: none !important; color: #fff !important; letter-spacing: .14em !important; text-transform: uppercase; font-size: 11px !important; text-align: left !important; border-color: rgba(255,255,255,.1) !important; }
+    table.sp-scoreboard-table tbody td { text-align: left !important; color: #f8fafc !important; background: #0a0a0a !important; border-color: rgba(255,255,255,.1) !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-1 td { background: #161308 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-2 td { background: #121418 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-3 td { background: #1a120c !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-1 td.sp-score-rank,
+    table.sp-scoreboard-table tbody tr.ax-row-1 td.sp-score-value { color: #f5c542 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-2 td.sp-score-rank,
+    table.sp-scoreboard-table tbody tr.ax-row-2 td.sp-score-value { color: #e7edf5 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-3 td.sp-score-rank,
+    table.sp-scoreboard-table tbody tr.ax-row-3 td.sp-score-value { color: #e08a3c !important; }
+    table.sp-scoreboard-table tbody tr.ax-row:not(.ax-row-1):not(.ax-row-2):not(.ax-row-3) td.sp-score-value { color: #dc2626 !important; }
+    table.sp-scoreboard-table tbody td.ax-solves { color: #94a3b8 !important; font-weight: 500 !important; }
+    .ax-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; }
+    .ax-chart-head .ax-kicker { margin: 0; }
+    .ax-chart-panel { position: relative; height: 280px; margin-top: 12px; padding: 16px; border: 1px solid rgba(220,38,38,.4); border-radius: 16px; background: rgba(8,8,10,.72); backdrop-filter: blur(10px); }
+    .ax-chart-panel svg { width: 100%; height: 100%; }
+    #ax-tip { position: absolute; z-index: 2; min-width: 168px; padding: 10px 12px; background: #0a0a0a; border: 1px solid rgba(255,255,255,.08); border-radius: 4px; color: #f8fafc; font-size: 13px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,.45); pointer-events: none; }
+    .ax-tip-time { margin-bottom: 4px; color: #f8fafc; font-weight: 700; }
+    @media (max-width: 980px) {
+      .ax-brand-copy, .ax-nav a { font-size: 10px; }
+      .ax-nav a, .ax-btn { width: 84px; }
+      .ax-lanes { grid-template-columns: 1fr; }
+      .ax-bar-inner { height: auto; min-height: 72px; flex-wrap: wrap; padding: 10px; }
+    }
+  </style>
+
+  <canvas id="ax-back" aria-hidden="true"></canvas>
+  <canvas id="ax-front" aria-hidden="true"></canvas>
+  {% include "components/navbar.html" %}
+
+  <main role="main" class="sp-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "components/snackbar.html" %}
+
+  <footer class="sp-footer">
+    <div class="sp-footer-brand">
+      <span class="sp-footer-dot"></span>
+      <strong>POWERED BY SENTINALSPRIME</strong>
+      <span class="sp-footer-dot"></span>
+    </div>
+    <p>NUST MCS · SentinalsPrime &copy; <span id="sp-year"></span></p>
+  </footer>
+
+  {% include "components/notifications.html" %}
+
+  {% block scripts %}
+    {{ Assets.js("assets/js/page.js") }}
+  {% endblock %}
+
+  {{ Plugins.scripts }}
+  <script>
+    (function () {
+      var path = location.pathname || "";
+      if (path.indexOf("/challenges") === 0) return;
+      var nodes = document.querySelectorAll('link[href*="geo_challenges"], script[src*="geo_challenges"]');
+      for (var i = 0; i < nodes.length; i++) nodes[i].remove();
+    })();
+  </script>
+  {{ Configs.theme_footer }}
+
+  <script>
+    document.getElementById("sp-year").textContent = new Date().getFullYear();
+  </script>
+  <style>
+    .sp-scoreboard-table-wrap,
+    table.sp-scoreboard-table,
+    table.sp-scoreboard-table thead,
+    table.sp-scoreboard-table thead tr,
+    table.sp-scoreboard-table th {
+      background: #0a0a0a !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    .sp-scoreboard-table-wrap {
+      border: 1px solid rgba(220,38,38,.4) !important;
+      background: #0a0a0a !important;
+    }
+    table.sp-scoreboard-table tbody td {
+      background: #0a0a0a !important;
+      background-image: none !important;
+      box-shadow: none !important;
+    }
+    table.sp-scoreboard-table tbody tr.ax-row-1 td { background: #161308 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-2 td { background: #121418 !important; }
+    table.sp-scoreboard-table tbody tr.ax-row-3 td { background: #1a120c !important; }
+  </style>
+
+  <script>
+    window.AX_HUNTER = "{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/hunter.webp') }}";
+    window.AX_HANGER = "{{ url_for('views.themes', theme='sentinalsprime-x-archanid', path='img/hanger.webp') }}";
+  </script>
+  <script>
+(function () {
+  var back = document.getElementById("ax-back");
+  var front = document.getElementById("ax-front");
+  if (!back || !front) return;
+  var bctx = back.getContext("2d");
+  var fctx = front.getContext("2d");
+  if (!bctx || !fctx) return;
+
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var pointer = { x: window.innerWidth * 0.62, y: window.innerHeight * 0.42, down: false };
+  var hunter = { x: pointer.x - 80, y: pointer.y + 40, angle: 0, gait: 0, trail: [] };
+  var crawler = { t: 0 };
+  var drop = 0;
+  var anchor = null;
+  var orbs = [];
+  var running = true;
+
+  var hunterImg = new Image();
+  var hangerImg = new Image();
+  hunterImg.src = window.AX_HUNTER;
+  hangerImg.src = window.AX_HANGER;
+
+  function buildOrb(cx, cy, r, count) {
+    var spokes = [];
+    for (var i = 0; i < count; i++) {
+      spokes.push({
+        a: (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.22,
+        len: r * (0.58 + Math.random() * 0.42),
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+    return { cx: cx, cy: cy, r: r, spokes: spokes };
+  }
+
+  function tipOf(orb, spoke, time) {
+    var sway = Math.sin(time * 0.55 + spoke.phase) * Math.min(6, orb.r * 0.012);
+    var x = orb.cx + Math.cos(spoke.a) * spoke.len;
+    var y = orb.cy + Math.sin(spoke.a) * spoke.len;
+    x += Math.cos(spoke.a + Math.PI / 2) * sway;
+    y += Math.sin(spoke.a + Math.PI / 2) * sway * 0.45 + Math.max(0, Math.sin(spoke.a)) * 3;
+    var dx = pointer.x - x;
+    var dy = pointer.y - y;
+    var dist = Math.hypot(dx, dy) || 1;
+    var pull = Math.max(0, 1 - dist / 340) * (28 + Math.sin(time + spoke.phase) * 4);
+    return { x: x + (dx / dist) * pull, y: y + (dy / dist) * pull };
+  }
+
+  function fit(canvas, ctx) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function layout() {
+    fit(back, bctx);
+    fit(front, fctx);
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var span = Math.min(w, h);
+    orbs = [
+      buildOrb(w * -0.02, h * 0.08, span * 0.34, 16),
+      buildOrb(w * 1.02, h * 0.06, span * 0.32, 15),
+      buildOrb(w * -0.04, h * 0.98, span * 0.3, 14),
+      buildOrb(w * 1.04, h * 0.94, span * 0.28, 14),
+      buildOrb(w * 0.5, h * -0.06, span * 0.22, 12),
+      buildOrb(w * 0.78, h * 1.05, span * 0.2, 12),
+      buildOrb(w * -0.08, h * 0.5, span * 0.2, 12),
+      buildOrb(w * 1.08, h * 0.48, span * 0.22, 12),
+      buildOrb(w * 0.22, h * -0.04, span * 0.16, 11),
+      buildOrb(w * 0.82, h * -0.02, span * 0.16, 11),
+      buildOrb(w * 0.28, h * 1.04, span * 0.16, 11),
+      buildOrb(w * 0.55, h * 1.06, span * 0.18, 12),
+      buildOrb(w * 0.42, h * 0.38, span * 0.3, 14),
+      buildOrb(w * 0.62, h * 0.58, span * 0.28, 13),
+      buildOrb(w * 0.5, h * 0.78, span * 0.24, 12),
+    ];
+  }
+
+  function drawOrb(ctx, orb, time) {
+    var tips = orb.spokes.map(function (spoke) { return tipOf(orb, spoke, time); });
+    var n = tips.length;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (var i = 0; i < n; i++) {
+      var tip = tips[i];
+      var near = Math.hypot(pointer.x - tip.x, pointer.y - tip.y);
+      ctx.beginPath();
+      ctx.moveTo(orb.cx, orb.cy);
+      ctx.quadraticCurveTo(
+        (orb.cx + tip.x) / 2 + Math.sin(time + orb.spokes[i].phase) * 4,
+        (orb.cy + tip.y) / 2 + 6,
+        tip.x,
+        tip.y
+      );
+      ctx.strokeStyle = near < 140 ? "rgba(255, 180, 180, 0.85)" : "rgba(255, 236, 228, 0.5)";
+      ctx.lineWidth = near < 140 ? 1.15 : 0.65;
+      ctx.stroke();
+    }
+    var rings = 8;
+    for (var ring = 1; ring <= rings; ring++) {
+      var f = 0.14 + Math.pow(ring / rings, 1.15) * 0.8;
+      ctx.beginPath();
+      for (var k = 0; k <= n; k++) {
+        var a = tips[k % n];
+        var b = tips[(k + 1) % n];
+        var wobble = 1 + Math.sin(time * 0.7 + k * 0.4 + ring) * 0.035;
+        var x = orb.cx + (a.x - orb.cx) * f * wobble;
+        var y = orb.cy + (a.y - orb.cy) * f * wobble + f * 3;
+        var x2 = orb.cx + (b.x - orb.cx) * f;
+        var y2 = orb.cy + (b.y - orb.cy) * f + f * 3;
+        if (k === 0) ctx.moveTo(x, y);
+        else ctx.quadraticCurveTo((x + x2) / 2, (y + y2) / 2 + 3 * f, x2, y2);
+      }
+      ctx.strokeStyle = "rgba(255, 232, 224, " + (0.22 + f * 0.4) + ")";
+      ctx.lineWidth = 0.55;
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(255, 248, 242, 0.9)";
+    for (var d = 0; d < n; d += 2) {
+      var dew = tips[d];
+      var ff = 0.28 + ((d * 2) % 5) * 0.12;
+      ctx.beginPath();
+      ctx.arc(orb.cx + (dew.x - orb.cx) * ff, orb.cy + (dew.y - orb.cy) * ff, ff > 0.6 ? 1.3 : 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSpider(ctx, img, x, y, size, angle, gait, moving) {
+    if (!img.complete || !img.naturalWidth) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    if (img !== hunterImg) {
+      ctx.globalCompositeOperation = "screen";
+      ctx.drawImage(img, -size / 2, -size / 2, size, size);
+      ctx.restore();
+      return;
+    }
+    var legs = [-162, -128, -52, -18, 30, 56, 124, 148];
+    var swingBy = moving ? 0.28 : 0.05;
+    for (var i = 0; i < legs.length; i++) {
+      var base = (legs[i] * Math.PI) / 180;
+      var cycle = gait + (i % 2) * Math.PI;
+      var turn = ((cycle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      var unit = turn / (Math.PI * 2);
+      var stride = unit < 0.45 ? unit / 0.45 : unit < 0.62 ? 1 : 1 - (unit - 0.62) / 0.38;
+      var swing = (Math.max(0, Math.min(1, stride)) * 2 - 1) * swingBy;
+      ctx.save();
+      ctx.rotate(base + swing);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, size * 0.78, -0.17, 0.17);
+      ctx.closePath();
+      ctx.clip();
+      ctx.rotate(-base);
+      ctx.globalCompositeOperation = "screen";
+      ctx.drawImage(img, -size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.globalCompositeOperation = "screen";
+    ctx.drawImage(img, -size / 2, -size / 2, size, size);
+    ctx.restore();
+  }
+
+  function frame(now) {
+    if (!running) return;
+    var time = reduced ? 0 : now / 1000;
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    bctx.clearRect(0, 0, w, h);
+    fctx.clearRect(0, 0, w, h);
+
+    function bridge(a, b) {
+      bctx.beginPath();
+      bctx.moveTo(a.x, a.y);
+      bctx.quadraticCurveTo((a.x + b.x) / 2, (a.y + b.y) / 2 + 36, b.x, b.y);
+      bctx.strokeStyle = "rgba(255, 228, 228, 0.45)";
+      bctx.lineWidth = 0.8;
+      bctx.stroke();
+    }
+    function edge(from, to) {
+      var ang = Math.atan2(to.cy - from.cy, to.cx - from.cx);
+      return { x: from.cx + Math.cos(ang) * from.r * 0.82, y: from.cy + Math.sin(ang) * from.r * 0.82 };
+    }
+    var pairs = [[0, 4], [1, 4], [0, 6], [1, 7], [2, 6], [3, 7], [2, 5], [3, 5], [8, 4], [9, 4], [10, 5], [11, 5]];
+    for (var p = 0; p < pairs.length; p++) {
+      var a = orbs[pairs[p][0]];
+      var b = orbs[pairs[p][1]];
+      if (!a || !b) continue;
+      bridge(edge(a, b), edge(b, a));
+    }
+    for (var o = 0; o < orbs.length; o++) drawOrb(bctx, orbs[o], time);
+
+    if (!reduced) {
+      var dx = pointer.x + 36 - hunter.x;
+      var dy = pointer.y + 42 - hunter.y;
+      var dist = Math.hypot(dx, dy) || 1;
+      var speed = Math.min(dist * 0.16, pointer.down ? 18 : 8);
+      hunter.x += (dx / dist) * speed;
+      hunter.y += (dy / dist) * speed;
+      var target = Math.atan2(dy, dx) + Math.PI / 2;
+      var delta = target - hunter.angle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      hunter.angle += delta * 0.18;
+      var steppingNow = dist > 1.5;
+      hunter.gait += steppingNow ? Math.max(0.22, Math.min(speed, 6) * 0.07) : 0.012;
+      if (steppingNow) {
+        hunter.trail.push({ x: hunter.x, y: hunter.y });
+        if (hunter.trail.length > 28) hunter.trail.shift();
+      }
+    }
+
+    fctx.strokeStyle = "rgba(236, 228, 214, 0.55)";
+    fctx.lineWidth = 0.8;
+    fctx.beginPath();
+    hunter.trail.forEach(function (point, i) {
+      if (i === 0) fctx.moveTo(point.x, point.y);
+      else fctx.lineTo(point.x, point.y);
+    });
+    fctx.lineTo(hunter.x, hunter.y);
+    fctx.stroke();
+
+    if (anchor && anchor.life > 0) {
+      fctx.strokeStyle = "rgba(255, 244, 236, 0.8)";
+      fctx.beginPath();
+      fctx.moveTo(hunter.x, hunter.y);
+      fctx.lineTo(anchor.x, anchor.y);
+      fctx.stroke();
+      anchor.life -= 1;
+    }
+
+    var stepping = Math.hypot(pointer.x + 36 - hunter.x, pointer.y + 42 - hunter.y) > 1.5;
+    var bob = reduced ? 0 : Math.sin(hunter.gait) * (stepping ? 2 : 0.6);
+    drawSpider(fctx, hunterImg, hunter.x, hunter.y + bob, 132, hunter.angle, hunter.gait, stepping && !reduced);
+
+    var hangX = w * 0.78;
+    var near = Math.hypot(pointer.x - hangX, pointer.y - 160);
+    var targetDrop = near < 160 ? 280 : 120 + Math.sin(time * 0.8) * 18;
+    drop += (targetDrop - drop) * (reduced ? 1 : 0.04);
+    var sway = reduced ? 0 : Math.sin(time * 1.3) * 16;
+    fctx.strokeStyle = "rgba(244, 236, 224, 0.7)";
+    fctx.lineWidth = 0.9;
+    fctx.beginPath();
+    fctx.moveTo(hangX, 0);
+    fctx.quadraticCurveTo(hangX + sway * 0.4, drop * 0.45, hangX + sway, drop);
+    fctx.stroke();
+    drawSpider(fctx, hangerImg, hangX + sway, drop + 36, 112, sway * 0.012, time * 2.2, false);
+
+    crawler.t += reduced ? 0 : 0.0035;
+    var corner = orbs[0];
+    if (corner) {
+      var ang = crawler.t * Math.PI * 2;
+      var rad = corner.r * (0.42 + Math.sin(crawler.t * Math.PI * 2) * 0.12);
+      drawSpider(fctx, hunterImg, corner.cx + Math.cos(ang) * rad, corner.cy + Math.sin(ang) * rad * 0.72, 72, ang + Math.PI / 2, crawler.t * 48, !reduced);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function onMove(event) {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  }
+  function onDown(event) {
+    var target = event.target;
+    if (target && target.closest && target.closest("a, button, input, textarea, select, [role='dialog']")) return;
+    pointer.down = true;
+    anchor = { x: event.clientX, y: event.clientY, life: 70 };
+  }
+  layout();
+  window.addEventListener("resize", layout);
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointerup", function () { pointer.down = false; });
+  requestAnimationFrame(frame);
+})();
+
+  </script>
+</body>
+</html>
